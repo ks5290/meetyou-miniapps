@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0F172A" />
+    <title>미츄 스튜디오 — 미니앱 모음</title>
+    <meta name="description" content="미츄 스튜디오의 미니앱 4종 모음 — 공항미츄, 여행미츄, 차트미츄, 레전드미츄를 한곳에서 바로 사용해 보세요." />
+    <link rel="icon" type="image/png" href="./airport/logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="미츄 스튜디오" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="https://ks5290.github.io/meetyou-miniapps/" />
+    <meta property="og:title" content="미츄 스튜디오 — 미니앱 모음" />
+    <meta property="og:description" content="공항미츄 · 여행미츄 · 차트미츄 · 레전드미츄 — 미츄 스튜디오 미니앱 4종." />
+    <meta property="og:image" content="https://ks5290.github.io/meetyou-miniapps/airport/logo.png" />
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #5b667a;
+        --line: #e3e8f2;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(1200px 500px at 50% -120px, #dfe8ff 0%, var(--bg) 60%);
+        color: var(--ink);
+        min-height: 100vh;
+        padding: 28px 18px 44px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 860px; margin: 0 auto; }
+      header { text-align: center; margin-bottom: 26px; }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        color: #2d5feb;
+        background: #e6edff;
+        border-radius: 999px;
+        padding: 6px 12px;
+        margin-bottom: 12px;
+      }
+      h1 { font-size: clamp(26px, 5vw, 36px); margin: 0 0 8px; letter-spacing: -.02em; }
+      .lead { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 24px;
+      }
+      @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+      a.card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        text-decoration: none;
+        color: inherit;
+        box-shadow: 0 6px 22px rgba(15, 23, 42, .05);
+        transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+      }
+      a.card:hover, a.card:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .10);
+        border-color: var(--accent);
+        outline: none;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        flex: 0 0 64px;
+        object-fit: cover;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+      .text { min-width: 0; }
+      .name { font-size: 17px; font-weight: 800; margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 8px; }
+      .desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+      .go { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; padding-left: 6px; }
+      footer {
+        margin-top: 26px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      footer strong { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="badge">MEETYOU STUDIO</span>
+        <h1>미츄 스튜디오 미니앱 모음</h1>
+        <p class="lead">공항미츄 · 여행미츄 · 차트미츄 · 레전드미츄 — 설치 없이 브라우저에서 바로 열어 보세요.</p>
+      </header>
+
+      <main class="grid">
+        <a class="card" href="./airport/" style="--accent:#51B1F6">
+          <img class="logo" src="./airport/logo.png" alt="공항미츄 로고" width="64" height="64" />
+          <div class="text">
+            <h2 class="name"><span class="dot"></span>공항미츄</h2>
+            <p class="desc">인천공항 출국장 혼잡도·주차 빈자리·항공 운항 정보를 한눈에.</p>
+          </div>
+          <span class="go">열기 ›</span>
+        </a>
+
+        <a class="card" href="./travel/" style="--accent:#2D5FEB">
+          <img class="logo" src="./travel/logo.png" alt="여행미츄 로고" width="64" height="64" />
+          <div class="text">
+            <h2 class="name"><span class="dot"></span>여행미츄</h2>
+            <p class="desc">국내 여행 코스·장소 탐색과 일정 플래너를 한눈에 정리.</p>
+          </div>
+          <span class="go">열기 ›</span>
+        </a>
+
+        <a class="card" href="./chart/" style="--accent:#25BBAA">
+          <img class="logo" src="./chart/logo.png" alt="차트미츄 로고" width="64" height="64" />
+          <div class="text">
+            <h2 class="name"><span class="dot"></span>차트미츄</h2>
+            <p class="desc">차트 패턴 학습과 과거 데이터 모의 테스트 (교육용).</p>
+          </div>
+          <span class="go">열기 ›</span>
+        </a>
+
+        <a class="card" href="./legend/" style="--accent:#D97706">
+          <img class="logo" src="./legend/logo.png" alt="레전드미츄 로고" width="64" height="64" />
+          <div class="text">
+            <h2 class="name"><span class="dot"></span>레전드미츄</h2>
+            <p class="desc">주식 대가들의 매매기법을 모의투자 대회로 체험 (학습용).</p>
+          </div>
+          <span class="go">열기 ›</span>
+        </a>
+      </main>
+
+      <footer>
+        <strong>미츄 스튜디오</strong> · 차트미츄·레전드미츄는 교육·모의투자용이며 투자 권유가 아닙니다.<br />
+        © 2026 Meetyou Studio
+      </footer>
+    </div>
+  </body>
+</html>

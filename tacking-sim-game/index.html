@@ -1,0 +1,2627 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#0a4d7c"/>
+<style>
+  /* 디자인 방향: 황금빛 오후 바다 — 실사 같은 빛, 유리 카드, 한 가지 금색 강조 */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;height:100dvh;overflow:hidden;touch-action:none;
+    background:linear-gradient(180deg,#7fc4e8 0%,#2e7fb8 34%,#0b4f7c 62%,#063a5e 100%);
+    font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-user-select:none;user-select:none;color:#fff}
+  #wrap{position:relative;margin:0 auto;width:100vw;height:100dvh;box-shadow:0 0 60px rgba(0,20,40,.55)}
+  canvas{display:block}
+  button{font-family:inherit;letter-spacing:-.02em}
+  button:active{filter:brightness(1.06)}
+  #btn{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:80%;height:66px;
+    border:1px solid rgba(255,255,255,.55);border-radius:20px;cursor:pointer;z-index:4;
+    background:linear-gradient(180deg,#ffd166,#ffb703 55%,#f59e00);color:#3a2700;
+    font-size:25px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 #fff8}
+  #btn:active{transform:translateX(-50%) translateY(3px)}
+  #btn:disabled{background:linear-gradient(180deg,#9db8c6,#7d9cae);color:#234;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+  #wheelRow{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;width:92%;height:98px;
+    border-radius:20px;overflow:hidden;cursor:grab;touch-action:none;z-index:4;
+    background:linear-gradient(180deg,rgba(10,45,72,.92),rgba(4,30,52,.94));
+    border:1px solid rgba(255,255,255,.28);box-shadow:0 12px 28px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+  #wheelRow:active{cursor:grabbing}
+  #wheelCv{display:block;width:100%;height:100%}
+  /* 오버레이: 불투명 바다 배경 — 뒤 게임 화면이 비치지 않음 */
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;z-index:5;overflow:hidden;
+    background:
+      radial-gradient(ellipse 90% 42% at 50% -6%,rgba(255,214,140,.95),rgba(255,183,90,.35) 42%,transparent 68%),
+      radial-gradient(ellipse 70% 30% at 82% 18%,rgba(255,255,255,.35),transparent 65%),
+      linear-gradient(180deg,#8ecfee 0%,#4b9fd0 26%,#16679f 52%,#0a4d7c 76%,#06365a 100%)}
+  .overlay::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(178deg,transparent 0 26px,rgba(255,255,255,.16) 27px 28px,transparent 29px 54px)}
+  .overlay::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(2,24,44,.38) 100%)}
+  .overlay>*{position:relative;z-index:1;flex:0 0 auto}
+  .overlay h1{font-size:34px;margin:0 0 8px;font-weight:900;letter-spacing:-.03em;
+    text-shadow:0 2px 14px rgba(0,40,70,.45)}
+  .overlay h2{font-size:17px;margin:14px 0 6px;color:#ffe3a3}
+  .overlay p{font-size:16px;line-height:1.6;margin:5px 0;word-break:keep-all}
+  .overlay .small{font-size:13.5px;color:#d8ecf8;line-height:1.55}
+  .overlay button{margin-top:22px;width:78%;height:60px;border:1px solid rgba(255,255,255,.5);
+    border-radius:18px;cursor:pointer;background:linear-gradient(180deg,#ffd166,#ffb703 55%,#f59e00);
+    color:#3a2700;font-size:23px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 #fff8}
+  .hidden{display:none!important}
+  /* 게임방법 설명 페이지 */
+  #startScr{justify-content:flex-start;overflow:hidden;height:100%;width:100%;padding:10px 12px 8px}
+  #startScr h1{font-size:clamp(24px,6.4vw,32px);margin:0 0 2px;white-space:nowrap}
+  #startScr .sub{font-size:15px;font-weight:700;color:#eaf6ff;margin:0 0 8px;text-shadow:0 1px 8px rgba(0,40,70,.5)}
+  .page{display:none;width:100%;max-width:none;margin-top:8px;padding:16px 16px 12px;
+    flex:1 1 auto;min-height:0;overflow:hidden;
+    background:linear-gradient(165deg,rgba(255,255,255,.20),rgba(255,255,255,.08));
+    border:1px solid rgba(255,255,255,.38);border-radius:24px;
+    box-shadow:0 18px 40px rgba(0,25,50,.32);backdrop-filter:blur(10px)}
+  .page.on{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+  .page h2{font-size:clamp(23px,6vw,30px);margin:0 0 6px;color:#ffe3a3;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+  .page p{font-size:clamp(16px,4.4vw,19px);line-height:1.55;margin:4px 0}
+  .page .big{font-size:clamp(18px,5vw,22px);font-weight:800;line-height:1.5}
+  .step{display:flex;gap:10px;align-items:center;text-align:left;margin:6px 0;padding:9px 11px;
+    background:rgba(4,38,66,.42);border:1px solid rgba(255,255,255,.20);border-radius:16px}
+  .step .num{flex:0 0 31px;height:31px;border-radius:50%;color:#fff;font-weight:900;font-size:16px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 1px 0 #fff7}
+  .step p{margin:0;font-size:clamp(16px,4.4vw,19px);line-height:1.5}
+  .step b{color:#ffe3a3}
+  .nav{display:flex;gap:10px;width:100%;max-width:none;margin-top:8px}
+  .nav button{flex:1;margin:0;height:58px;font-size:21px}
+  .nav button.ghost{background:rgba(4,38,66,.45);color:#fff;border-color:rgba(255,255,255,.35)}
+  .dots{margin:7px 0 0;font-size:11px;letter-spacing:7px;color:rgba(255,255,255,.45)}
+  .dots .on{color:#ffd166}
+  .skip{margin-top:2px;background:none;border:0;color:#eaf6ff;font-size:13.5px;font-weight:700;
+    text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:5px;width:auto;height:auto;box-shadow:none}
+  svg.diagram{width:min(82%,31dvh);max-width:420px;height:auto;display:block;margin:2px auto 8px;
+    border-radius:18px;box-shadow:0 12px 28px rgba(0,25,50,.35)}
+  .bar-demo{position:relative;height:24px;border-radius:10px;margin:8px 2px 5px;overflow:hidden;
+    background:linear-gradient(180deg,#3d6a86,#2c5069);border:1px solid rgba(255,255,255,.3);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+  .bar-demo .z1{position:absolute;left:42%;width:40%;top:0;bottom:0;background:linear-gradient(180deg,#a8843a,#8a6d2f)}
+  .bar-demo .z2{position:absolute;left:51%;width:22%;top:0;bottom:0;background:linear-gradient(180deg,#4cb56a,#2f8a4a)}
+  .bar-demo .z3{position:absolute;left:57.5%;width:9%;top:0;bottom:0;background:linear-gradient(180deg,#a8ffb9,#7CFC9A)}
+  .bar-demo .needle{position:absolute;left:61%;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;
+    box-shadow:0 0 8px rgba(255,255,255,.9)}
+  .practice{background:rgba(4,52,44,.45);border:1.5px solid rgba(124,252,154,.6);
+    border-radius:18px;padding:12px;margin:4px 0 0;text-align:center;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
+  .practice .bar-demo{height:30px;margin:8px 2px 6px}
+  .practice button{width:100%;height:56px;margin-top:8px;font-size:20px;flex:0 0 auto}
+  #practiceLabel{font-weight:800;color:#ffe3a3;min-height:22px}
+  #practiceResult{color:#e6f7ec;margin-top:8px}
+  #practiceZoom{display:block;width:100%;flex:1 1 auto;min-height:130px;height:auto;border-radius:14px;margin-top:8px;
+    background:linear-gradient(180deg,#1a6ea8,#063a5e);border:2px solid rgba(255,209,102,.75);
+    box-shadow:0 12px 26px rgba(0,25,50,.35)}
+  #practiceCrewRow{display:flex;gap:8px;margin-top:7px}
+  #practiceCrewRow button{flex:1;height:56px;margin:0;font-size:19px;color:#fff;white-space:nowrap;padding:0 2px}
+  #practiceCrewSkipper{background:linear-gradient(180deg,#f0564f,#d62839)}
+  #practiceCrewPort{background:linear-gradient(180deg,#f7b267,#ee8b3a)}
+  #practiceCrewStarboard{background:linear-gradient(180deg,#35b5a4,#1d8577)}
+  #practiceMidBtn{background:linear-gradient(180deg,#35b5a4,#1d8577);color:#fff}
+  /* (원본 102행: 선택자 없는 깨진 CSS 선언 꼬리 제거) */
+  #practiceGuide{text-align:left;background:rgba(3,32,54,.55);border:1.5px solid rgba(124,252,154,.55);
+    border-radius:14px;padding:8px 10px;margin:8px 0 0}
+  #practiceGuide .guideTitle{font-weight:900;color:#7CFC9A;font-size:14px;margin-bottom:4px}
+  #practiceGuide .guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+  #practiceGuide p{margin:0;padding:4px 6px;font-size:12.5px;line-height:1.35;color:#d8ecf8;opacity:.65;border-radius:8px;word-break:keep-all}
+  #practiceGuide p.on{color:#fff;opacity:1;font-weight:800;background:rgba(124,252,154,.24)}
+  #practiceGuide p.done{color:#7CFC9A;opacity:.95}
+  #levelRow{display:flex;gap:8px;width:100%;max-width:none;margin:0}
+  #levelRow button{flex:1;margin:0;height:50px;font-size:20px;color:#fff;
+    background:rgba(4,38,66,.42);border-color:rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+  #levelRow button.on{background:linear-gradient(180deg,#ffd166,#ffb703 55%,#f59e00);color:#3a2700}
+  #levelDesc{width:100%;max-width:none;font-size:15px;font-weight:700;color:#fff3d6;
+    line-height:1.45;margin:7px 0 0;padding:7px 11px;border-radius:12px;min-height:38px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(4,38,66,.38);border:1px solid rgba(255,255,255,.22)}
+  #crewRow,#sailRow{position:absolute;left:50%;transform:translateX(-50%);width:92%;
+    display:flex;gap:8px;z-index:4}
+  #crewRow{bottom:92px}
+  #sailRow{bottom:196px}
+  #crewRow button,#sailRow button{flex:1;height:58px;border:1px solid rgba(255,255,255,.45);
+    border-radius:16px;color:#fff;font-size:18px;font-weight:900;cursor:pointer;
+    box-shadow:0 10px 22px rgba(0,0,0,.32),inset 0 1px 0 #fff6}
+  #crewRow button:active,#sailRow button:active{transform:translateY(3px)}
+  #crewSkipper{background:linear-gradient(180deg,#f0564f,#d62839)}
+  #crewPort{background:linear-gradient(180deg,#f7b267,#ee8b3a)}
+  #crewStarboard{background:linear-gradient(180deg,#35b5a4,#1d8577)}
+  #sailRow button{background:linear-gradient(180deg,rgba(14,58,90,.94),rgba(6,38,64,.94));font-size:16px;height:52px}
+  #sailRow button.on{background:linear-gradient(180deg,#9d4edd,#6d28a8)}
+  #resultScr p{max-width:340px}
+  .practice.mid-on #practiceBtn,.practice.mid-on #practiceMidBtn,
+  .practice.mid-on .practiceNote,.practice.mid-on .practiceSeq,
+  .practice.beginner-on #practiceMidBtn,.practice.beginner-on .practiceNote,
+  .practice.beginner-on .practiceSeq{display:none}
+
+  /* 설명 vs 따라해보기 구분 */
+  #modeBanner{width:100%;margin-top:8px;padding:9px 12px;border-radius:14px;
+    font-size:clamp(18px,5vw,22px);font-weight:900;letter-spacing:-.02em;
+    border:2px solid rgba(255,255,255,.55);box-shadow:0 8px 20px rgba(0,25,50,.3)}
+  #modeBanner.explain{background:linear-gradient(180deg,#1d6fb8,#0f4d84);color:#fff}
+  #modeBanner.practiceMode{background:linear-gradient(180deg,#37c978,#178a4c);color:#fff;
+    border-color:#b6ffd2}
+  #modeTabs{display:flex;gap:6px;width:100%;margin-top:8px}
+  #modeTabs button{flex:1;margin:0;height:44px;font-size:15px;font-weight:900;color:#dceefb;
+    background:rgba(4,38,66,.5);border:1.5px solid rgba(255,255,255,.3);border-radius:12px;
+    padding:0 2px;white-space:nowrap}
+  #modeTabs button.on-explain{background:linear-gradient(180deg,#ffd166,#ffb703);color:#3a2700;border-color:#fff}
+  #modeTabs button.on-practice{background:linear-gradient(180deg,#4be38a,#1fa85c);color:#fff;border-color:#d8ffe8}
+  #page2{background:linear-gradient(165deg,rgba(20,110,70,.55),rgba(6,60,44,.55));
+    border:2.5px solid #4be38a}
+  #page2 h2{color:#b6ffd2}
+  .dots{display:none}
+  #startScr.practiceMode .sub,#startScr.practiceMode #levelDesc{display:none}
+
+  /* 짧은 화면에서도 스크롤·축소 없이 한 화면에 */
+  @media (max-height:780px){
+    #startScr .sub{display:none}
+    #levelDesc{min-height:0;padding:5px 9px;font-size:13.5px}
+    #levelRow button{height:42px;font-size:18px}
+    #modeBanner{padding:6px 10px;font-size:18px;margin-top:6px}
+    #modeTabs{margin-top:6px}#modeTabs button{height:38px;font-size:13.5px}
+    .page{padding:12px 14px 10px;margin-top:6px}
+    .page h2{font-size:22px}
+    .page p{font-size:15.5px;line-height:1.45}
+    .page .big{font-size:17px}
+    .step{padding:7px 10px;margin:4px 0}
+    .step p{font-size:15.5px}
+    svg.diagram{width:min(70%,26dvh)}
+    .nav button{height:50px;font-size:19px}
+    .practice button{height:48px;font-size:18px}
+    #practiceCrewRow button{height:48px}
+    #practiceZoom{min-height:84px}
+    #practiceGuide p{font-size:11.5px;padding:3px 5px}
+  }
+
+  /* 한 화면 맞춤 압축 — 잘림 방지 (기본값 자체를 압축) */
+  #startScr{padding:8px 10px 6px}
+  #startScr h1{font-size:clamp(23px,6vw,28px);line-height:1.15;margin:0}
+  #startScr .sub{display:none}
+  #levelRow{margin-top:6px}
+  #levelRow button{height:42px;font-size:18px;border-radius:14px}
+  #levelDesc{font-size:13.5px;line-height:1.35;margin:5px 0 0;padding:5px 9px;min-height:0}
+  #modeBanner{margin-top:6px;padding:6px 10px;font-size:17px;border-radius:12px}
+  #modeTabs{margin-top:6px}
+  #modeTabs button{height:36px;font-size:13.5px;border-radius:10px}
+  .page{margin-top:6px;padding:10px 12px 8px;border-radius:18px}
+  .page.on{gap:4px}
+  .page.on>*{flex:0 1 auto;min-height:0}
+  .page h2{font-size:clamp(20px,5.4vw,24px);margin:0;line-height:1.2}
+  .page p{font-size:15px;line-height:1.4;margin:2px 0}
+  .page .big{font-size:16.5px;line-height:1.4}
+  .page .small,.overlay .small{font-size:12.5px;line-height:1.35}
+  .step{padding:6px 9px;margin:2px 0;gap:8px;border-radius:12px}
+  .step .num{flex:0 0 26px;height:26px;font-size:14px}
+  .step p{font-size:14.5px;line-height:1.35}
+  .bar-demo{height:18px;margin:4px 2px 2px}
+  svg.diagram{width:min(66%,23dvh);margin:0 auto 4px;border-radius:14px}
+  .nav{margin-top:6px;gap:8px}
+  .nav button{height:46px;font-size:18px;border-radius:14px}
+  #skipBtn{margin:2px 0 0;width:auto;height:auto;padding:3px 8px;background:none;border:0;
+    box-shadow:none;color:#eaf6ff;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  .practice{padding:8px;border-radius:14px}
+  .practice .bar-demo{height:22px;margin:5px 2px 3px}
+  .practice button{height:44px;margin-top:6px;font-size:17px}
+  #practiceCrewRow button{height:46px;font-size:17px}
+  #practiceZoom{min-height:80px;margin-top:6px}
+  #practiceGuide{padding:6px 8px;margin-top:6px}
+  #practiceResult{margin-top:5px}
+  @media (max-height:700px){
+    #startScr h1{font-size:22px}
+    #levelRow button{height:37px;font-size:16px}
+    #levelDesc{font-size:12.5px;padding:4px 8px}
+    #modeBanner{font-size:15.5px;padding:5px 8px}
+    #modeTabs button{height:32px;font-size:12.5px}
+    .page{padding:8px 10px 6px}
+    .page h2{font-size:19px}
+    .page p{font-size:13.5px;line-height:1.35}
+    .page .big{font-size:15px}
+    .step{padding:5px 8px}
+    .step p{font-size:13px}
+    .step .num{flex-basis:23px;height:23px;font-size:12.5px}
+    svg.diagram{width:min(58%,20dvh)}
+    .nav button{height:41px;font-size:16.5px}
+    .practice button{height:39px;font-size:15.5px}
+    #practiceCrewRow button{height:41px}
+    #practiceZoom{min-height:58px}
+    #practiceGuide p{font-size:11px;padding:2px 4px}
+  }
+  /* 설명 간결화 + 폭 통일: 모든 블록 같은 너비, 본문 왼쪽 정렬 */
+  #startScr{align-items:stretch}
+  #startScr>*{width:100%}
+  #startScr h1,#skipBtn{width:auto;align-self:center;text-align:center}
+  #levelDesc,#modeBanner{text-wrap:balance}
+  .page{text-align:left;word-break:keep-all}
+  .page h2{text-align:center;text-wrap:balance}
+  .page p,.page .big,.step,.bar-demo{width:100%}
+  .page .big{text-align:center;text-wrap:balance}
+  .page>p:last-child{text-align:center;text-wrap:balance}
+  svg.diagram{width:min(76%,27dvh)}
+  .practice{text-align:center}
+  @media (max-height:700px){svg.diagram{width:min(62%,21dvh)}}
+  /* 연습 화면 아래 가이드 잘림 수정:
+     완료 시 다시 연습 버튼 2개 + 확대 화면 + 크루 버튼 + 가이드가 쌓여
+     가이드가 카드 밖으로 밀렸습니다. 확대 화면만 줄어들고
+     가이드·크루 버튼·결과는 절대 줄거나 잘리지 않게 고정합니다. */
+  .page.on>.practice{flex:1 1 auto;min-height:0;overflow:hidden}
+  .practice>*{flex:0 0 auto}
+  #practiceZoom{flex:1 1 110px;min-height:0}
+  .practice.done #practiceBar,.practice.done .practiceSeq{display:none}
+  .practice.done button{height:40px;margin-top:5px;font-size:16px}
+  .practice.done #practiceCrewRow button{height:42px}
+  #practiceGuide{padding:5px 8px}
+  #practiceGuide .guideTitle{font-size:12.5px;margin-bottom:2px}
+  #practiceGuide p{font-size:11.5px;line-height:1.25;padding:3px 5px}
+  #practiceResult{font-size:13px;line-height:1.35}
+  @media (max-height:700px){
+    .practice.done button{height:36px;font-size:15px}
+    .practice.done #practiceCrewRow button{height:38px}
+    #practiceGuide p{font-size:10.5px;padding:2px 4px}
+  }
+
+  /* 단계별 연습 분리: 초급은 초급에서만, 중급/고급은 확대 화면 크게 */
+  #startScr.practiceMode h1,#startScr.practiceMode #modeBanner{display:none}
+  .practice.level-beginner #practiceMidBtn{display:none}
+  .practice.level-intermediate #practiceBtn,.practice.level-advanced #practiceBtn{display:none}
+  .practice.level-intermediate .practiceSeq,.practice.level-advanced .practiceSeq{display:none}
+  .practice.mid-on #practiceResult{display:none}
+  .practice.level-beginner #practiceBtn{flex:1 1 auto;min-height:104px;font-size:24px;border-radius:18px}
+  .practice.level-intermediate #practiceZoom,.practice.level-advanced #practiceZoom{
+    flex:1 1 auto;min-height:min(300px,36dvh);margin-top:6px}
+  .practice.level-intermediate #practiceCrewRow button,
+  .practice.level-advanced #practiceCrewRow button{height:52px;font-size:18px}
+  .practice.level-intermediate #practiceGuide,.practice.level-advanced #practiceGuide{margin-top:6px}
+  #practiceLabel{font-size:15.5px;line-height:1.3}
+  @media (max-height:700px){
+    .practice.level-intermediate #practiceZoom,.practice.level-advanced #practiceZoom{min-height:min(240px,34dvh)}
+    .practice.level-beginner #practiceBtn{min-height:84px}
+  }
+
+  /* 크루 버튼을 확대 화면 양옆(포트 왼쪽·스타보드 오른쪽)·아래(스키퍼 가운데)로:
+     아래 한 줄 배치는 화면이 짧으면 잘렸습니다. 확대 화면 위에 얹어 세로 공간을 안 먹습니다. */
+  #practiceStage{position:relative;flex:1 1 auto;min-height:min(300px,36dvh);margin-top:6px}
+  .practice.level-beginner #practiceStage{display:none}
+  #practiceStage #practiceZoom{position:absolute;inset:0;width:100%;height:100%;
+    min-height:0;margin:0;flex:none}
+  #practiceCrewRow{position:absolute;inset:0;margin:0;pointer-events:none}
+  #practiceCrewRow button{position:absolute;pointer-events:auto;width:28%;max-width:132px;
+    height:54px;margin:0;font-size:17px;border:2px solid rgba(255,255,255,.65);
+    border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 #fff6}
+  #practiceCrewPort{left:6px;top:54%}
+  #practiceCrewStarboard{right:6px;top:54%}
+  #practiceCrewSkipper{left:50%;bottom:6px;transform:translateX(-50%);width:34%}
+  #practiceCrewSkipper:active{transform:translateX(-50%) translateY(3px)}
+  .practice.done #practiceCrewRow button{height:50px}
+  @media (max-height:700px){
+    #practiceStage{min-height:min(240px,34dvh)}
+    #practiceCrewRow button{height:48px;font-size:15.5px}
+  }
+  /* 레이스 크루 버튼도 같은 자리: 확대 화면 양옆 + 아래 가운데(스키퍼) */
+  #crewRow{left:0;top:0;width:100%;height:100%;transform:none;pointer-events:none}
+  #crewRow button{position:absolute;pointer-events:auto;flex:none;width:27%;max-width:124px;
+    height:56px;border:2px solid rgba(255,255,255,.65)}
+  #crewPort{left:8px;top:52%}
+  #crewStarboard{right:8px;top:52%}
+  #crewSkipper{left:50%;bottom:212px;transform:translateX(-50%);width:34%}
+  #crewSkipper:active{transform:translateX(-50%) translateY(3px)}
+  /* 배속 제거: 정지 스텝(시간 제한 없이 한 장면씩) / 1× 실시간 */
+  .practice.step-mode #practiceBar{display:none}
+  #practiceModeRow{display:flex;gap:8px;align-items:center;margin:5px 0 0}
+  #practiceModeRow .modeLabel{flex:0 0 auto;font-weight:900;color:#ffe3a3;font-size:14px}
+  #practiceModeRow button{flex:1;width:auto;height:38px;margin:0;font-size:16px;
+    background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}
+  #practiceModeRow button.on{background:linear-gradient(180deg,#ffd166,#ffb703);color:#3a2700}
+  /* 버튼 한 줄: 정지 스텝 · 1× 실시간 · 연습 시작을 한 줄에.
+     두 줄이던 버튼이 세로 공간을 먹어 아래 가이드가 잘렸습니다. */
+  #practiceModeRow{gap:6px;margin-top:6px}
+  #practiceModeRow button{flex:1 1 0;min-width:0;height:46px;font-size:15px;
+    padding:0 2px;white-space:nowrap;border-radius:13px}
+  #practiceModeRow #practiceBtn,#practiceModeRow #practiceMidBtn{flex:1.25 1 0;font-size:15.5px}
+  .practice.level-beginner #practiceBtn{flex:1.25 1 0;min-height:0;font-size:15.5px;border-radius:13px}
+  /* 확대 화면이 먼저 줄어들고 가이드는 절대 잘리지 않게 */
+  #practiceStage{flex:1 1 0;min-height:170px}
+  #practiceGuide{flex:0 0 auto}
+  /* 정지 스텝에서는 가이드와 겹치는 결과 문구를 숨겨 공간 확보 (완료 요약은 표시) */
+  .practice.step-mode:not(.done) #practiceResult{display:none}
+  @media (max-height:700px){
+    #practiceStage{min-height:140px}
+    #practiceModeRow button{height:41px;font-size:14px}
+  }
+  /* 크루 버튼: 삼각형 없이 글자만 크게, 그림자로 또렷하게 */
+  #practiceCrewRow button,#crewRow button{font-size:20px;font-weight:900;
+    letter-spacing:-.5px;padding:0 2px;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+  #practiceCrewStarboard,#crewStarboard{font-size:17.5px}
+
+  /* ===== UIUX 검수 반영: 화면당 주 행동 1개, 고정 조작 존 ===== */
+  #wrap{max-width:520px}
+  #modeBanner{display:none!important}
+  #levelRow button.on{background:linear-gradient(180deg,#2f8fc4,#16679f);color:#fff;border-color:#bfe6ff}
+  #modeTabs button.on-explain{background:linear-gradient(180deg,#2f8fc4,#16679f);color:#fff}
+  #homeActions{display:flex;gap:8px;width:100%;margin-top:6px}
+  #homeActions button{flex:1;margin:0;height:52px;font-size:19px;border-radius:15px}
+  #homePractice{background:linear-gradient(180deg,#4be38a,#1fa85c);color:#fff}
+  #skipBtn{display:none!important}
+  #soundBtn{position:absolute;top:88px;right:8px;width:42px;height:42px;border-radius:50%;
+    z-index:6;border:1px solid rgba(255,255,255,.5);background:rgba(4,38,66,.72);
+    color:#fff;font-size:19px;cursor:pointer}
+  /* 연습: 그림만 무대, 크루 버튼은 아래 고정 바 */
+  #practiceStage{min-height:150px}
+  #practiceCrewRow{position:static;display:flex;gap:8px;margin-top:8px;pointer-events:auto;flex:0 0 auto}
+  #practiceCrewRow.hidden{display:none!important}
+  #practiceCrewRow button{position:static;flex:1;width:auto;max-width:none;height:56px;transform:none}
+  #practiceCrewSkipper{transform:none}
+  #practiceCrewSkipper:active{transform:translateY(3px)}
+  /* 가이드: 현재 장면 1줄만 크게 */
+  #practiceGuide .guideGrid{display:block}
+  #practiceGuide p{display:none;font-size:16px;line-height:1.4;padding:7px 9px;text-align:center}
+  #practiceGuide p.on{display:block}
+  #practiceGuide:not(:has(p.on)) p.done:last-of-type{display:block}
+  /* 레이스: 하단 조작 존 고정 바 */
+  #crewRow{left:4%;top:auto;bottom:12px;width:92%;height:auto;transform:none;
+    display:flex;gap:8px;pointer-events:auto}
+  #crewRow.hidden{display:none!important}
+  #crewRow button{position:static;flex:1;width:auto;max-width:none;height:60px;transform:none}
+  #crewSkipper{transform:none}
+  #crewSkipper:active{transform:translateY(3px)}
+  #sailRow.pulse button{animation:sailPulse .7s ease-in-out 3}
+  @keyframes sailPulse{50%{filter:brightness(1.55);transform:scale(1.04)}}
+  .crewFlash{filter:brightness(1.7)!important}
+  @media (max-height:700px){
+    #homeActions button{height:44px;font-size:17px}
+    #practiceCrewRow button{height:48px}
+    #practiceGuide p{font-size:14.5px}
+  }
+
+  #dojo{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;gap:8px;
+    padding:10px 12px 12px;
+    background:linear-gradient(180deg,#14527f,#06284a)}
+  #dojo button{font-weight:900;border-radius:14px;border:1px solid rgba(255,255,255,.45);color:#fff;
+    background:rgba(255,255,255,.12);cursor:pointer;touch-action:manipulation}
+  .dHead{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+  .dHead span,#dojo #dClose{width:38px;height:38px;flex:0 0 38px;padding:0}
+  #dMode,#dCrew,#dEnd,#dSteps{display:flex;gap:8px;flex:0 0 auto}
+  #dMode button{flex:1;height:40px;font-size:15px}
+  #dojo #dMode button.on{background:#ffd166;color:#3a2700}
+  #dSteps span{flex:1;text-align:center;font-size:14px;font-weight:900;padding:6px 0;border-radius:10px;background:rgba(0,0,0,.28);color:#9fc0d8}
+  #dSteps span.on{background:#2f8fc4;color:#fff}#dSteps span.done{background:#1fa85c;color:#fff}
+  #dSay{min-height:58px;text-align:center;font-size:21px;font-weight:800;line-height:1.3;flex:0 0 auto}
+  #dSay b{color:#ffd166}#dSay small{display:block;font-size:13.5px;color:#cfe6f5;font-weight:500}
+  #dStage{flex:1 1 0;min-height:0;position:relative;border-radius:16px;background:linear-gradient(180deg,#1a6ea8,#0a3f68)}
+  #dCv{position:absolute;inset:0;width:100%;height:100%}
+  #dBar{position:relative;height:26px;border-radius:9px;background:#33566e;overflow:hidden;flex:0 0 auto}
+  #dBar i,#dBar em{position:absolute;top:0;bottom:0}
+  #dBar .a{background:#8a6d2f}#dBar .b{background:#3f9e57}#dBar .c{background:#7CFC9A}
+  #dBar em{width:6px;margin-left:-3px;background:#fff}
+  #dCrew,#dEnd{min-height:64px}
+  #dCrew button{flex:1;height:64px;font-size:18px}
+  #dojo #dCrew [data-r=port]{background:#e8892f}#dojo #dCrew [data-r=skipper]{background:#d62839}
+  #dojo #dCrew [data-r=starboard]{background:#1d8577}
+  #dojo #dCrew [data-r=one]{background:#d62839}
+  #dCrew button.hint{box-shadow:0 0 0 4px #ffd166,0 0 18px #ffd166}
+  #dCrew button:active{transform:translateY(3px)}
+  #dEnd button{flex:1;height:64px;font-size:18px}
+  #dojo #dAgain{background:#ffd166;color:#3a2700}
+  /* 연습 화면: 확대 그림이 크루 버튼을 덮던 문제 수정 */
+  .practice:not(.level-beginner) #practiceStage{display:flex;flex-direction:column}
+  #practiceStage #practiceZoom:not(.hidden){position:relative;inset:auto;flex:1 1 0;height:auto;min-height:0}
+  /* ===== 게임 확장 ===== */
+  #boostBtn{position:absolute;right:10px;bottom:262px;width:72px;height:72px;border-radius:50%;z-index:4;
+    border:3px solid rgba(255,255,255,.7);color:#fff;font-weight:900;font-size:14px;cursor:pointer;touch-action:none;
+    background:linear-gradient(0deg,#f59e00 var(--p,0%),rgba(4,38,66,.85) var(--p,0%));text-shadow:0 1px 3px #000}
+  #boostBtn.full{animation:glow .7s ease-in-out infinite alternate}
+  @keyframes glow{from{box-shadow:0 0 4px #ffd166;transform:scale(1)}to{box-shadow:0 0 24px #ffd166;transform:scale(1.08)}}
+  #musicBtn,#pauseBtn{position:absolute;right:8px;width:42px;height:42px;border-radius:50%;z-index:6;
+    border:1px solid rgba(255,255,255,.5);background:rgba(4,38,66,.72);color:#fff;font-size:18px;cursor:pointer}
+  #musicBtn{top:136px}#pauseBtn{top:184px}
+  #hubScr,#resultScr{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding:18px 16px 24px}
+  #hubScr::before,#hubScr::after,#resultScr::before,#resultScr::after{display:none}
+  #hubScr>*,#resultScr>*{width:100%}
+  #resultScr button{flex:0 0 auto}
+  #hubScr h2{margin:14px 0 6px;text-align:left}
+  .card{background:rgba(4,38,66,.55);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px 12px;margin:6px 0}
+  .card .row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:15px;text-align:left}
+  .card .row.total{border-top:1px solid rgba(255,255,255,.3);font-size:18px;color:#ffe3a3}
+  #hubScr .stageCard,#hubScr .shopRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    margin:5px 0;padding:8px 10px;height:auto;min-height:58px;border-radius:14px;font-size:15px;
+    background:rgba(4,38,66,.6);border:2px solid rgba(255,255,255,.25);color:#fff;box-shadow:none;flex:0 0 auto}
+  #hubScr .stageCard.on{border-color:#ffd166;background:rgba(120,80,10,.6)}
+  #hubScr .stageCard:disabled{opacity:.55}
+  .stageCard .ic,.shopRow .ic{font-size:26px}
+  .stageCard span:nth-child(2),.shopRow span:nth-child(2){flex:1}
+  #hubScr small{display:block;font-size:12px;color:#cfe6f5;font-weight:500}
+  .stageCard em{font-style:normal;color:#ffd166}
+  #hubScr .shopRow button{width:86px;height:40px;margin:0;font-size:14px;flex:0 0 auto}
+  #hubScr button:disabled{filter:grayscale(.7);opacity:.6}
+  #achList{display:flex;flex-wrap:wrap;gap:5px}
+  #achList span{font-size:12px;padding:4px 8px;border-radius:10px;background:rgba(4,38,66,.5);opacity:.55}
+  #achList span.on{opacity:1;background:rgba(160,110,20,.75)}
+  #hubGo{position:sticky;bottom:0;flex:0 0 auto}
+  .stars{font-size:52px;line-height:1.1;color:rgba(255,255,255,.3)}
+  .stars span{display:inline-block;margin:0 4px}
+  .stars span.on{color:#ffd166;animation:pop .5s backwards}
+  @keyframes pop{from{transform:scale(2.6) rotate(-40deg);opacity:0}}
+  .unlock{margin:6px 0;font-weight:900;color:#ffe3a3}
+  #pauseScr{z-index:8;background:rgba(3,25,45,.9)}
+  #confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+  #confetti i{position:absolute;top:-12px;width:8px;height:13px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105dvh) rotate(720deg)}}
+</style>
+    <title>태킹 시뮬레이션 레이싱</title>
+    <meta name="description" content="황금빛 오후 바다에서 태킹·자이빙 3단계 타이밍으로 상대 3척과 겨루는 항해 시뮬레이션 레이싱 게임. 초급·중급·고급 단계와 따라해보기 연습을 제공합니다." />
+    <link rel="canonical" href="https://ks5290.github.io/meetyou-miniapps/tacking-sim-game/" />
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <link rel="apple-touch-icon" href="./logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="https://ks5290.github.io/meetyou-miniapps/tacking-sim-game/" />
+    <meta property="og:title" content="태킹 시뮬레이션 레이싱" />
+    <meta property="og:description" content="황금빛 오후 바다에서 태킹·자이빙 3단계 타이밍으로 상대 3척과 겨루는 항해 시뮬레이션 레이싱 게임. 초급·중급·고급 단계와 따라해보기 연습을 제공합니다." />
+    <meta property="og:image" content="https://ks5290.github.io/meetyou-miniapps/tacking-sim-game/logo.png" />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="600" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="태킹 시뮬레이션 레이싱" />
+    <meta name="twitter:description" content="황금빛 오후 바다에서 태킹·자이빙 3단계 타이밍으로 상대 3척과 겨루는 항해 시뮬레이션 레이싱 게임. 초급·중급·고급 단계와 따라해보기 연습을 제공합니다." />
+    <meta name="twitter:image" content="https://ks5290.github.io/meetyou-miniapps/tacking-sim-game/logo.png" />
+    <!-- Telegram Mini App SDK — 일반 브라우저에서는 아무 영향 없음 -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.ready && window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand && window.Telegram.WebApp.expand();
+        }
+      } catch (e) {}
+    </script>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="wheelRow" class="hidden" aria-label="스키퍼 휠. 손가락으로 좌우로 쓸어 각도를 조정하세요">
+    <canvas id="wheelCv"></canvas>
+  </div>
+  <div id="sailRow" class="hidden">
+    <button id="gennakerBtn">제네이커</button>
+    <button id="spinnakerBtn">스피네이커</button>
+  </div>
+  <div id="crewRow" class="hidden">
+    <button id="crewPort">포트맨</button>
+    <button id="crewSkipper">스키퍼</button>
+    <button id="crewStarboard">스타보드맨</button>
+  </div>
+  <button id="btn" class="hidden">태킹!</button>
+  <button id="soundBtn" class="hidden" aria-label="소리 켜기 끄기">🔊</button>
+
+  <button id="boostBtn" class="hidden" aria-label="부스트"><span id="boostTxt">0%</span></button>
+  <button id="musicBtn" class="hidden" aria-label="배경음악 켜기 끄기">🎵</button>
+  <button id="pauseBtn" class="hidden" aria-label="일시정지">⏸</button>
+  <div id="hubScr" class="overlay hidden">
+    <h1>⚓ 출항 준비</h1>
+    <p id="hubCoins" style="font-size:22px;font-weight:900;color:#ffe3a3"></p>
+    <h2>바다 선택</h2><div id="stageList"></div>
+    <h2>이번 레이스 미션</h2><div class="card" id="missionList"></div>
+    <h2>조선소</h2><div id="shopList"></div>
+    <h2>업적</h2><div id="achList"></div>
+    <p class="small">코인을 줍고 콤보로 부스트를 채운 뒤 🚀 버튼을 누르세요. 통나무와 소용돌이는 피하세요.</p>
+    <button id="hubBack" style="height:46px;font-size:17px;background:rgba(4,38,66,.7);color:#fff;margin-top:8px">← 설명·연습으로</button>
+    <button id="hubGo" style="margin-top:8px">출발하기 ⛵</button>
+  </div>
+  <div id="pauseScr" class="overlay hidden">
+    <h1>일시정지</h1>
+    <button id="resumeBtn">계속하기</button>
+    <button id="retryBtn">처음부터</button>
+    <button id="quitBtn">출항 준비로</button>
+  </div>
+  <div id="confetti"></div>
+
+  <div id="startScr" class="overlay">
+    <h1>⛵ 태킹 시뮬레이션 레이싱</h1>
+    <p class="sub">단계를 고르세요 · 📖 설명 3장 + ✋ 따라해보기 1장</p>
+    <div id="levelRow">
+      <button data-level="beginner" class="on">초급</button>
+      <button data-level="intermediate">중급</button>
+      <button data-level="advanced">고급</button>
+    </div>
+    <p id="levelDesc"></p>
+    <div id="modeBanner" class="explain">📖 설명 (1/3)</div>
+    <div id="homeActions"><button id="homePractice" type="button">연습부터</button><button id="homeStart" type="button">바로 출발</button></div>
+    <div id="modeTabs">
+      <button type="button" data-page="0">목표</button>
+      <button type="button" data-page="1">태킹</button>
+      <button type="button" data-page="2">연습</button>
+      <button type="button" data-page="3">룰</button>
+    </div>
+
+    <!-- 1장: 목표와 코스 -->
+    <div class="page on" id="page0">
+      <h2>1/3 · 목표</h2>
+      <svg class="diagram" viewBox="0 0 330 300" role="img" aria-label="코스 그림">
+        <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fc4"/><stop offset=".55" stop-color="#0f639b"/><stop offset="1" stop-color="#063a5e"/></linearGradient></defs><rect x="0" y="0" width="330" height="300" rx="16" fill="url(#sea)"/>
+        <line x1="40" y1="8" x2="40" y2="292" stroke="#ffd166" stroke-width="2" stroke-dasharray="8 6"/>
+        <line x1="290" y1="8" x2="290" y2="292" stroke="#ffd166" stroke-width="2" stroke-dasharray="8 6"/>
+        <text x="52" y="24" fill="#ffd166" font-size="13" font-weight="bold">코스 경계</text>
+        <!-- 바람 -->
+        <g fill="#7CFC9A"><path d="M165 8 l10 20 l-10 -6 l-10 6 z"/></g>
+        <text x="185" y="26" fill="#7CFC9A" font-size="14" font-weight="bold">바람 ↓</text>
+        <!-- 반환점 -->
+        <circle cx="165" cy="58" r="34" fill="none" stroke="#ff8c00" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle cx="165" cy="58" r="14" fill="#ff8c00"/><circle cx="165" cy="58" r="7" fill="#fff"/>
+        <text x="165" y="40" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">반환점</text>
+        <!-- 지그재그 항로 -->
+        <polyline points="165,262 95,205 235,150 150,105 199,62" fill="none"
+          stroke="#fff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+        <path d="M199 58 A34 34 0 0 0 131 58" fill="none"
+          stroke="#ff8c00" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+        <circle cx="199" cy="58" r="6" fill="#ff8c00"/><circle cx="131" cy="58" r="6" fill="#ff8c00"/>
+        <polyline points="131,62 245,140 110,205 165,258" fill="none"
+          stroke="#ffd166" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8"/>
+        <!-- 내 배 -->
+        <g transform="translate(120,100) rotate(-38)">
+          <path d="M0 -20 L9 14 L-9 14 Z" fill="#f4f7fa" stroke="#274b63" stroke-width="2"/>
+          <path d="M0 -3 L0 -18 L11 3 Z" fill="#ffffff" stroke="#274b63"/>
+          <path d="M0 -1 L3 -11 L15 13 Z" fill="#ffffff" stroke="#274b63"/>
+        </g>
+        <text x="78" y="88" fill="#ffd166" font-size="14" font-weight="bold">내 배</text>
+        <!-- 출발/피니시 -->
+        <g><rect x="40" y="262" width="250" height="10" fill="#fff"/>
+        <rect x="40" y="262" width="31" height="10" fill="#123"/><rect x="102" y="262" width="31" height="10" fill="#123"/>
+        <rect x="164" y="262" width="31" height="10" fill="#123"/><rect x="226" y="262" width="31" height="10" fill="#123"/></g>
+        <text x="165" y="292" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">출발 · 피니시</text>
+        <text x="248" y="128" fill="#ffd166" font-size="13" font-weight="bold">돌아올 땐</text>
+        <text x="248" y="146" fill="#ffd166" font-size="13" font-weight="bold">자이빙!</text>
+      </svg>
+      <p class="big">지그재그로 올라가 <span style="color:#ffd166">반환점</span> 돌기</p>
+      <p><b style="color:#ff8c00">오른쪽 입구 → 위 → 왼쪽 출구</b> · 도는 동안 <b style="color:#7CFC9A">🤖 AUTO PILOT</b><br/>상대 3척보다 먼저 피니시!</p>
+    </div>
+
+    <!-- 2장: 태킹 3단계 -->
+    <div class="page" id="page1">
+      <h2>2/3 · 태킹 3단계</h2>
+      <p class="big"><span style="color:#ffd166">「태킹!」</span> → <b style="color:#7CFC9A">초록 구간</b>에서 누르기 ×3</p>
+      <div class="bar-demo"><div class="z1"></div><div class="z2"></div><div class="z3"></div><div class="needle"></div></div>
+      <div class="step"><div class="num" style="background:#e63946">1</div>
+        <p><b>스키퍼</b> — 휠 돌리기</p></div>
+      <div class="step"><div class="num" style="background:#f4a261">2</div>
+        <p><b>놓는 크루</b> — 시트 놓기</p></div>
+      <div class="step"><div class="num" style="background:#2a9d8f">3</div>
+        <p><b>당기는 크루</b> — 시트 당기기</p></div>
+      <div class="step"><div class="num" style="background:#e63946">⚙</div>
+        <p><b>휠</b> — 쓸어 돌리기 · 보통 <b>45°</b></p></div>
+      <p>3번 퍼펙트 = <b style="color:#ffd166">롤 태킹 보너스!</b> · 내려올 땐 자이빙</p>
+    </div>
+
+    <!-- 3장: 연습 -->
+    <div class="page" id="page2">
+      <h2>따라해보기</h2>
+      <div class="practice" id="practiceBox">
+        <p id="practiceLabel">초록 구간에서 다시 누르세요!</p>
+        <div class="bar-demo" id="practiceBar">
+          <div class="z1" id="practiceZ1"></div><div class="z2" id="practiceZ2"></div>
+          <div class="z3" id="practiceZ3"></div><div class="needle" id="practiceNeedle"></div>
+        </div>
+        <p class="small practiceSeq">① 스키퍼 → ② 스타보드맨 시트 놓기 → ③ 포트맨 시트 당기기</p>
+        <div id="practiceModeRow" aria-label="연습 방식과 시작">
+          <button type="button" data-mode="step">⏸ 정지 스텝</button>
+          <button type="button" data-mode="live">1× 실시간</button>
+          <button id="practiceBtn" type="button">▶ 초급 연습</button>
+          <button id="practiceMidBtn" type="button">중급 연습</button>
+        </div>
+        <div id="practiceStage">
+          <canvas id="practiceZoom" class="hidden" width="640" height="500"
+            aria-label="중급 태킹 확대 화면 연습"></canvas>
+          <div id="practiceCrewRow" class="hidden">
+            <button id="practiceCrewPort" type="button">포트맨</button>
+            <button id="practiceCrewSkipper" type="button">스키퍼</button>
+            <button id="practiceCrewStarboard" type="button">스타보드맨</button>
+          </div>
+        </div>
+        <div id="practiceGuide" class="hidden" aria-live="polite">
+          <div class="guideTitle">⏸ 정지 스텝 가이드 — 한 장면씩 보세요</div>
+          <div class="guideGrid">
+          <p data-guide="0">1. 스키퍼가 핸들을 돌립니다.</p>
+          <p data-guide="1">2. 지브(집세일)가 펄럭입니다.</p>
+          <p data-guide="2">3. 스타보드맨이 시트를 풀어줍니다.</p>
+          <p data-guide="3">4. 포트맨이 시트를 당깁니다.</p>
+          </div>
+        </div>
+        <p id="practiceResult">실제 레이스와 같은 3단계예요.</p>
+      </div>
+    </div>
+
+    <!-- 4장: 바람과 룰 -->
+    <div class="page" id="page3">
+      <h2>3/3 · 바람과 룰</h2>
+      <div class="step"><div class="num" style="background:#3f9e57">🌬</div>
+        <p><b>바람</b> 셀수록 빠름 · 바도 빠름 · <b>돌풍</b> 주의</p></div>
+      <div class="step"><div class="num" style="background:#4361ee">1</div>
+        <p><b>스타보드 우선</b> — 부딪히면 3초 감속</p></div>
+      <div class="step"><div class="num" style="background:#4361ee">2</div>
+        <p><b>반환점</b> — 오른쪽→위→왼쪽 · 부표 닿으면 3초 감속</p></div>
+      <div class="step"><div class="num" style="background:#4361ee">3</div>
+        <p><b>코스 밖</b> — 노란 점선 밖은 감속</p></div>
+      <div class="step"><div class="num" style="background:#9d4edd">고</div><p><b>고급</b> — 반환점 뒤 제네이커·스피네이커 버튼이 나타나요</p></div>
+      <p class="big">한 판 약 50초!</p>
+    </div>
+
+    <div class="dots" id="dots"><span class="on">●</span><span>●</span><span>●</span><span>●</span></div>
+    <div class="nav">
+      <button id="prevBtn" class="ghost hidden">← 이전</button>
+      <button id="nextBtn">다음 →</button>
+      <button id="startBtn" class="hidden">출발하기 ⛵</button>
+    </div>
+    <button id="skipBtn" class="skip">건너뛰고 출발</button>
+  </div>
+
+  <div id="resultScr" class="overlay hidden">
+    <h1 id="resultTitle">피니시!</h1>
+    <p id="resultBody"></p>
+    <div id="resultExtra"></div>
+    <button id="againBtn">다시 레이스</button>
+    <button id="hubBtn" style="margin-top:12px;height:50px;font-size:18px">바다 선택 · 조선소</button>
+    <button id="resultPracticeBtn" style="margin-top:12px;height:50px;font-size:18px;background:linear-gradient(180deg,#4be38a,#1fa85c);color:#fff">약한 단계 연습하기</button>
+    <button id="changeLevelBtn" style="margin-top:12px;height:50px;font-size:18px;
+      background:rgba(255,255,255,.16);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35)">단계 바꾸기 (초급·중급·고급)</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const btn=document.getElementById('btn'),wrap=document.getElementById('wrap');
+let W=420,H=760,scale=1;
+function resize(){
+  // 화면을 꽉 채웁니다. 세로 폰은 전체 화면, 가로로 넓은 화면만 가운데 열로 제한.
+  let cssW=innerWidth,cssH=innerHeight;
+  if(cssW/cssH>0.72)cssW=Math.round(cssH*0.62);
+  W=420;H=Math.max(620,Math.round(420*cssH/cssW));
+  scale=cssW/W;
+  cv.width=Math.round(cssW*devicePixelRatio);cv.height=Math.round(cssH*devicePixelRatio);
+  cv.style.width=cssW+'px';cv.style.height=cssH+'px';
+  wrap.style.width=cssW+'px';wrap.style.height=cssH+'px';
+  ctx.setTransform(scale*devicePixelRatio,0,0,scale*devicePixelRatio,0,0);}
+addEventListener('resize',()=>{resize();if(typeof fitPage==='function')fitPage();});resize();
+
+/* ---------- 코스 상수 ---------- */
+const MARK={x:0,y:900};          // 반환점(윈드워드 마크)
+// 반환점은 근처에 닿는 게 아니라, 오른쪽으로 들어가 위를 돌아 왼쪽으로 나와야 합니다.
+// 아래 지점을 순서대로 지나야 돈 것으로 인정합니다.
+const ROUND_PTS=[{x:90,y:MARK.y},{x:65,y:MARK.y+65},{x:0,y:MARK.y+90},
+                 {x:-65,y:MARK.y+65},{x:-90,y:MARK.y}];
+const BOUND=330;                  // 코스 좌우 경계
+const PX_PER_KT=6.2;              // 1노트 = 초당 이동 거리
+const DEG=Math.PI/180;
+
+/* ---------- 상태 ---------- */
+let state='start';                // start | count | play | result
+let countT=0, raceT=0, last=performance.now();
+let windKt=11, windShift=0, gustT=0, gustAmt=0;
+let player, ais, seq=null, msg='', msgT=0, warn='';
+let perfectCount=0, tackCount=0, penaltyCount=0;
+let level=localStorage.getItem('tsr_level')||'beginner';  // beginner|intermediate|advanced
+// 배속은 없앴습니다. 연습만 정지 스텝 / 1× 실시간 중 고릅니다.
+let practiceMode=localStorage.getItem('tsr_practice_mode')||
+  (localStorage.getItem('tsr_speed')==='1'||localStorage.getItem('tsr_speed')==='1.5'?'live':'step');
+if(!['step','live'].includes(practiceMode))practiceMode='step';
+localStorage.removeItem('tsr_speed');
+const LEVEL_NAME={beginner:'초급',intermediate:'중급',advanced:'고급'};
+let downSail=null;                 // 고급: 'gennaker'|'spinnaker'|null (내려갈 때만)
+let currentKt=0,currentDir=90;     // 고급: 조류 세기(노트)와 방향(0=북,90=동)
+let bestTime=+(localStorage.getItem('tsr_best_'+level)||localStorage.getItem('tsr_best')||0);
+let muted=localStorage.getItem('tsr_muted')==='1';
+let seqStats={skipper:[0,0],release:[0,0],pull:[0,0]};let sailSeen=false;
+
+function mkBoat(x,y,side,sail,name,isPlayer,skill){
+  return {x,y,side,heading:side*45,speedKt:0,sail,name,isPlayer,skill:skill||0.7,
+          leg:1,roundStep:0,finished:false,finishT:0,tackTimer:6+Math.random()*8,
+          penaltyT:0,hitCd:0,markTouched:false,sailSide:side,heel:0,tackCd:0,pointDeg:45};
+}
+function reset(){
+  windKt=10+Math.random()*4; windShift=0; gustT=0; gustAmt=0;
+  downSail=null;currentKt=0;currentDir=90;
+  raceT=0; seq=null; msg=''; msgT=0; warn='';
+  perfectCount=0; tackCount=0; penaltyCount=0;seqStats={skipper:[0,0],release:[0,0],pull:[0,0]};sailSeen=false;
+  player=mkBoat(0,-30,1,'#ffffff','내 배',true,1);
+  ais=[ mkBoat(-90,-30,-1,'#ff6b6b','빨강호',false,0.62),
+        mkBoat( 90,-30, 1,'#4ecdc4','청록호',false,0.74),
+        mkBoat(-45,-75, 1,'#ffd166','노랑호',false,0.85) ];
+}
+reset();
+
+/* ---------- 사운드 ---------- */
+let AC;
+function beep(f,d){ if(muted)return; d=d||0.09;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;
+  g.gain.setValueAtTime(.11,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){} }
+
+/* ---------- 바람 ---------- */
+function updateWind(dt,t){
+  // 7~17노트 사이를 천천히 오가고, 가끔 돌풍
+  windKt+=Math.sin(t/9000)*dt*0.55+(Math.random()-0.5)*dt*0.7;
+  windKt=Math.max(7,Math.min(16,windKt));
+  const adv=level==='advanced';
+  if(gustT>0){gustT-=dt;} else if(Math.random()<dt/(adv?8:14)){
+    gustT=2.5+Math.random()*2;gustAmt=(adv?2.2:1.5)+Math.random()*2;
+    showMsg(adv&&downSail==='spinnaker'?'돌풍! 스피네이커가 위험해요':'돌풍! 바람이 세졌어요');}
+  windShift=Math.sin(t/14000)*11;               // ±11도 시프트
+  if(adv){ // 조류: 방향과 세기가 천천히 바뀜 (주로 동서로 흐름)
+    currentDir=90+Math.sin(t/26000)*75;
+    currentKt=0.7+0.6*(0.5+0.5*Math.sin(t/19000+1.3));
+  }else currentKt=0;
+}
+function effWind(){return Math.min(17,windKt+(gustT>0?gustAmt:0));}
+
+/* ---------- 속도 모델 ---------- */
+function targetSpeed(b){
+  const w=effWind();
+  let v=3.1+w*0.44;                              // 7노트→6.2, 17노트→10.6
+  if(b.leg===2)v*=1.14;                          // 내려갈 때 조금 빠름
+  if(b.leg===1&&b.roundStep>0)v*=0.92;           // 반환점 도는 중 턴 감속
+  if(b.leg===1 && b.side*windShift>4)v*=1.05;    // 유리한 택(리프트)
+  if(b.isPlayer){                                  // 스키퍼 휠 각도: 좁으면 느리고, 넓으면 빠르지만 돌아감
+    const dev=(b.pointDeg||45)-45;
+    v*=dev<0?1+dev*0.018:1+dev*0.008;
+  }
+  if(level==='advanced'&&b.leg===2){
+    if(b.isPlayer&&downSail==='gennaker')v*=1.12;       // 제네이커: 안전하게 빠름
+    if(b.isPlayer&&downSail==='spinnaker')v*=1.22;      // 스피네이커: 제일 빠르지만 돌풍에 위험
+    if(!b.isPlayer)v*=1.08;                              // 상대 배도 제네이커
+  }
+  if(Math.abs(b.x)>BOUND)v*=0.55;                // 코스 밖 감속
+  if(b.penaltyT>0)v*=0.45;                       // 벌칙 감속
+  if(!b.isPlayer)v*=0.79+b.skill*0.13;            // AI 실력차
+  return v;
+}
+function desiredHeading(b){
+  if(b.leg===1){
+    if(b.roundStep>0){                            // 도는 중: 다음 지점으로 자동 조향
+      const pt=ROUND_PTS[Math.min(b.roundStep,ROUND_PTS.length-1)];
+      return Math.atan2(pt.x-b.x,pt.y-b.y)/DEG;
+    }
+    const e=ROUND_PTS[0], dE=Math.hypot(e.x-b.x,e.y-b.y);
+    // AI는 입구 근처에서 입구로 직접 향하고, 입구를 지나쳐 북쪽으로 가버리면 되돌아옵니다
+    if((!b.isPlayer&&(dE<240||b.y>MARK.y-170))||b.y>MARK.y+40)
+      return Math.atan2(e.x-b.x,e.y-b.y)/DEG;
+    return windShift+b.side*(b.pointDeg||45);      // 휠 각도만큼 바람에서 벌려 항해
+  }
+  if(b.y<230)return Math.atan2(0-b.x,0-b.y)/DEG;             // 피니시로 직접
+  return windShift+180-b.side*((b.pointDeg||45)-15);         // 런 각도도 휠로 조정
+}
+function moveBoat(b,dt){
+  const tgt=targetSpeed(b);
+  const accel=(tgt>b.speedKt?(b.isPlayer?0.85:0.55):1.6);          // 회복은 천천히, 감속은 빨리
+  b.speedKt+=(tgt-b.speedKt)*Math.min(1,dt*accel);
+  const r=b.heading*DEG, v=b.speedKt*PX_PER_KT;
+  b.x+=Math.sin(r)*v*dt; b.y+=Math.cos(r)*v*dt;
+  if(level==='advanced'&&currentKt>0){           // 조류에 밀림 (모든 배 공통)
+    const cr=currentDir*DEG, cv=currentKt*PX_PER_KT*0.4;
+    b.x+=Math.sin(cr)*cv*dt; b.y+=Math.cos(cr)*cv*dt;
+  }
+  b.heel+=(((b.leg===1?b.side:-b.side)*Math.min(1,effWind()/15))-b.heel)*Math.min(1,dt*3);
+  if(b.penaltyT>0)b.penaltyT-=dt;
+  if(b.hitCd>0)b.hitCd-=dt;
+}
+function angLerp(a,b,t){let d=((b-a+540)%360)-180;return a+d*t;}
+
+/* ---------- 태킹/자이빙 3단계 타이밍 ---------- */
+// side +1 = 포트 택(바람이 왼쪽에서), 돛은 스타보드쪽. 반대도 동일.
+function crewNames(fromSide){
+  // 놓는 쪽 = 옛 풍하쪽 크루, 당기는 쪽 = 새 풍하쪽 크루
+  return fromSide===1?{release:'스타보드맨',pull:'포트맨'}
+                     :{release:'포트맨',pull:'스타보드맨'};
+}
+function startSeq(){
+  if(state!=='play'||seq||player.finished)return;
+  if(player.leg===1&&player.roundStep>0)return;   // 반환점 도는 중엔 태킹 대신 턴
+  const type=player.leg===1?'태킹':'자이빙';
+  seq={type,fromSide:player.side,toSide:-player.side,step:0,t:0,ready:0.4,
+       dur:Math.max(0.55,(1.05-effWind()*0.026)*
+         (level==='intermediate'?1.08:1)*        // 중급은 확대 화면을 볼 시간 조금 더
+         (level==='advanced'&&type==='자이빙'&&downSail==='spinnaker'?0.82:
+          level==='advanced'&&type==='자이빙'&&downSail==='gennaker'?0.92:1)),
+       center:0.52+Math.random()*0.24,results:[],
+       fromHeading:player.heading};
+  seq.toHeading=desiredHeading(Object.assign({},player,{side:seq.toSide}));
+  tackCount++; updateBtn(); beep(520,.07);
+}
+function stepLabel(){
+  if(!seq)return '';
+  const c=crewNames(seq.fromSide);
+  return ['① 스키퍼 — 휠 돌려!', '② '+c.release+' — 시트 놓아!',
+          '③ '+c.pull+' — 시트 당겨!'][seq.step];
+}
+let zoneK=()=>1,drawWorld=()=>{},drawFx=()=>{},drawOver=()=>{},shakeOffset=()=>[0,0],seaColors=()=>null;
+function judge(pos){
+  const d=Math.abs(pos-seq.center);
+  if(d<0.045*zoneK())return{t:'퍼펙트!',q:1,f:1040};
+  if(d<0.11*zoneK()) return{t:'굿',q:0.85,f:880};
+  if(d<0.20*zoneK()) return{t:'오케이',q:0.65,f:660};
+  return{t:'아쉬움…',q:0.4,f:330};
+}
+function correctRole(){
+  if(!seq)return null;
+  if(seq.step===0)return 'skipper';
+  const c=crewNames(seq.fromSide);
+  return (seq.step===1?c.release:c.pull)==='포트맨'?'port':'starboard';
+}
+function finishStep(pos,wrongCrew){
+  if(seq.ready>0)return;
+  const j=wrongCrew?{t:'다른 크루예요!',q:0.4,f:240}:judge(pos);
+  seq.results.push(j);
+  const sk=['skipper','release','pull'][seq.step];seqStats[sk][0]+=j.q;seqStats[sk][1]++;
+  const fb=document.getElementById({skipper:'crewSkipper',port:'crewPort',starboard:'crewStarboard'}[correctRole()]);
+  if(fb){fb.classList.add('crewFlash');setTimeout(()=>fb.classList.remove('crewFlash'),220);}
+  if(j.q===1){perfectCount++;try{navigator.vibrate&&navigator.vibrate(35);}catch(e){}}
+  showMsg(stepLabel().split('—')[0].trim()+' '+j.t); beep(j.f,.1);
+  seq.step++; seq.t=0;
+  seq.center=0.52+Math.random()*0.24;
+  if(seq.step>=3){
+    const avg=seq.results.reduce((s,r)=>s+r.q,0)/3;
+    player.side=seq.toSide;
+    player.speedKt*=0.35+0.62*avg;               // 호흡이 좋을수록 속도 유지
+    if(avg>=0.99){player.speedKt+=0.8;showMsg('롤 태킹! 속도 손실 거의 없음');beep(1240,.18);}
+    else if(level==='advanced'&&downSail==='spinnaker'&&seq.type==='자이빙'&&avg<0.6){
+      player.penaltyT=Math.max(player.penaltyT,2.5);
+      showMsg('스피네이커가 접혔어요! 감속');beep(200,.25);}
+    else if(avg<0.55)showMsg('돛이 오래 펄럭여 속도가 줄었어요');
+    seq=null;
+  }
+  updateBtn();
+}
+function updateSeq(dt){
+  if(!seq)return;
+  if(seq.ready>0){seq.ready-=dt;return;}
+  seq.t+=dt;
+  const prog=(seq.step+Math.min(1,seq.t/seq.dur))/3;
+  player.heading=angLerp(seq.fromHeading,seq.toHeading,prog);
+  if(prog>0.5)player.sailSide=seq.toSide;        // 돛이 반대쪽으로 넘어감
+  if(seq.t>=seq.dur)finishStep(1.15);            // 놓치면 아쉬움
+}
+
+/* ---------- AI ---------- */
+function updateAI(b,dt){
+  if(b.finished)return;
+  b.tackTimer-=dt; if(b.tackCd>0)b.tackCd-=dt;
+  const nearMark=b.leg===1&&(b.roundStep>0||
+    Math.hypot(ROUND_PTS[0].x-b.x,ROUND_PTS[0].y-b.y)<240||b.y>MARK.y-170);
+  const nearFin=b.leg===2&&b.y<230;
+  if(!nearMark&&!nearFin&&b.tackCd<=0&&((Math.abs(b.x)>235&&Math.sign(b.x)===b.side)||b.tackTimer<=0)){
+    b.side*=-1; b.sailSide=b.side;
+    b.speedKt*=0.5+0.45*b.skill*(0.7+Math.random()*0.5);  // AI도 태킹 손실
+    b.tackTimer=7+Math.random()*9; b.tackCd=4;
+  }
+  b.heading=angLerp(b.heading,desiredHeading(b),Math.min(1,dt*1.5));
+  moveBoat(b,dt);
+  checkLeg(b);
+}
+function checkLeg(b){
+  if(b.leg===1){
+    const pt=ROUND_PTS[b.roundStep];
+    if(pt&&Math.hypot(pt.x-b.x,pt.y-b.y)<(b.roundStep===0?68:58)){
+      b.roundStep++;
+      if(b.roundStep>=ROUND_PTS.length){          // 왼쪽으로 빠져나와야 다 돈 것
+        b.leg=2;b.side=-1;b.sailSide=-1;
+        if(b.isPlayer){showMsg('반환점 돌았어요! 이제 자이빙하며 내려가세요');beep(980,.15);updateBtn();}
+      }else{
+        b.sailSide=b.roundStep>=3?-1:1;           // 돌면서 돛이 반대쪽으로 넘어감
+        if(b.isPlayer&&b.roundStep===1){
+          showMsg('반환점 진입! 오른쪽으로 돌아 나갑니다');beep(880,.12);updateBtn();}
+      }
+    }
+  }else if(b.y<=0&&!b.finished){
+    b.finished=true;b.finishT=raceT;
+    if(b.isPlayer)finishRace();
+  }
+}
+
+/* ---------- 룰 ---------- */
+function checkRules(dt){
+  warn='';
+  // 1) 스타보드 우선권
+  for(const a of ais){
+    const d=Math.hypot(a.x-player.x,a.y-player.y);
+    if(player.leg===1&&player.side===1&&a.side===-1&&d<95&&a.y>player.y-10)
+      warn='스타보드 우선권! 태킹해서 피하세요';
+    if(d<27&&player.hitCd<=0&&a.hitCd<=0){
+      player.hitCd=a.hitCd=3;
+      if(player.leg===1&&player.side===1&&a.side===-1){
+        player.penaltyT=3;penaltyCount++;
+        showMsg('우선권 위반! 벌칙 감속 3초');beep(180,.25);
+      }else if(player.leg===1&&player.side===-1&&a.side===1){
+        a.penaltyT=3;showMsg('우선권! 상대가 피했어요');beep(760,.12);
+      }else{
+        player.penaltyT=Math.max(player.penaltyT,1.2);a.penaltyT=Math.max(a.penaltyT,1.2);
+        showMsg('접촉! 양쪽 모두 감속');beep(200,.2);
+      }
+    }
+  }
+  // 2) 반환점 건드리지 않기
+  const dm=Math.hypot(MARK.x-player.x,MARK.y-player.y);
+  if(dm<20&&!player.markTouched){
+    player.markTouched=true;player.penaltyT=Math.max(player.penaltyT,3);penaltyCount++;
+    showMsg('반환점을 건드렸어요! 벌칙 감속 3초');beep(180,.25);
+  }
+  // 3) 코스 밖 감속 (속도 모델에서 처리, 안내만)
+  if(Math.abs(player.x)>BOUND&&msgT<=0)showMsg('코스 밖! 속도가 줄어요');
+}
+function progress(b){
+  if(b.finished)return 2200-b.finishT;
+  if(b.leg===1){
+    if(b.roundStep===0)return 850-Math.hypot(ROUND_PTS[0].x-b.x,ROUND_PTS[0].y-b.y);
+    const pt=ROUND_PTS[Math.min(b.roundStep,ROUND_PTS.length-1)];
+    return 850+b.roundStep*35-Math.hypot(pt.x-b.x,pt.y-b.y)/2;
+  }
+  return 1050+(MARK.y-Math.hypot(0-b.x,0-b.y));
+}
+function rank(){
+  const all=[player].concat(ais).slice().sort((a,b)=>progress(b)-progress(a));
+  return all.indexOf(player)+1;
+}
+
+/* ---------- 진행 ---------- */
+function showMsg(s){msg=s;msgT=1.6;}
+const wheelRow=document.getElementById('wheelRow');
+const crewRow=document.getElementById('crewRow'),sailRow=document.getElementById('sailRow');
+function updateSailBtns(){
+  document.getElementById('gennakerBtn').classList.toggle('on',downSail==='gennaker');
+  document.getElementById('spinnakerBtn').classList.toggle('on',downSail==='spinnaker');
+  document.getElementById('gennakerBtn').textContent=
+    (downSail==='gennaker'?'제네이커 내리기':'제네이커 올리기');
+  document.getElementById('spinnakerBtn').textContent=
+    (downSail==='spinnaker'?'스피네이커 내리기':'스피네이커 올리기');
+}
+function toggleSail(kind){
+  if(state!=='play'||seq)return;
+  if(player.leg!==2){showMsg('제네이커·스피네이커는 내려갈 때만 올려요');return;}
+  downSail=(downSail===kind)?null:kind;
+  showMsg(downSail==='gennaker'?'제네이커를 올렸어요 — 안전하게 빨라져요':
+          downSail==='spinnaker'?'스피네이커를 올렸어요 — 제일 빠르지만 돌풍 조심!':
+          '다운윈드 세일을 내렸어요');
+  beep(downSail?880:520,.1);updateSailBtns();
+}
+document.getElementById('gennakerBtn').addEventListener('pointerdown',
+  e=>{e.preventDefault();toggleSail('gennaker');});
+document.getElementById('spinnakerBtn').addEventListener('pointerdown',
+  e=>{e.preventDefault();toggleSail('spinnaker');});
+function crewPress(role){
+  if(state!=='play'||!seq)return;
+  finishStep(seq.t/seq.dur,role!==correctRole());
+}
+[['crewSkipper','skipper'],['crewPort','port'],['crewStarboard','starboard']]
+ .forEach(([id,role])=>document.getElementById(id)
+   .addEventListener('pointerdown',e=>{e.preventDefault();crewPress(role);}));
+function wheelDesc(){
+  return '휠 각도 '+Math.round(player.pointDeg)+'°'+
+    (player.pointDeg<42?' — 좁게: 바람 쪽으로 붙지만 느려요':
+     player.pointDeg>48?' — 넓게: 빠르지만 돌아가요':' — 보통 각도예요');
+}
+function setWheel(deg){
+  player.pointDeg=Math.max(32,Math.min(58,deg));
+}
+/* 휠 방향: 오른쪽으로 쓸면(시계 방향) 뱃머리도 오른쪽으로 돌아야 합니다.
+   택/레그에 따라 각도(pointDeg)를 늘리는 방향이 반대이므로 부호를 맞춥니다. */
+function wheelSign(){return player.leg===1?player.side:-player.side;}
+function adjustWheel(dir){          // 키보드 ←/→ : dir +1 = 뱃머리 오른쪽(시계 방향)
+  if(state!=='play'||seq)return;
+  setWheel(player.pointDeg+dir*3*wheelSign());
+  beep(dir<0?440:560,.05);showMsg(wheelDesc());
+}
+/* 휠 스와이프: 손가락으로 쓸면 휠이 실제로 돌아가며 각도가 바뀝니다 */
+let wheelDrag=null;
+wheelRow.addEventListener('pointerdown',e=>{
+  if(state!=='play'||seq)return;
+  e.preventDefault();
+  wheelRow.setPointerCapture(e.pointerId);
+  wheelDrag={x:e.clientX,deg:player.pointDeg,sign:wheelSign(),
+             lastTick:Math.round(player.pointDeg/3)};
+});
+wheelRow.addEventListener('pointermove',e=>{
+  if(!wheelDrag)return;
+  e.preventDefault();
+  // 손가락 방향 = 휠 회전 방향 = 뱃머리 회전 방향 (4px 쓸 때마다 1°)
+  setWheel(wheelDrag.deg+(e.clientX-wheelDrag.x)/4*wheelDrag.sign);
+  const tick=Math.round(player.pointDeg/3);
+  if(tick!==wheelDrag.lastTick){wheelDrag.lastTick=tick;beep(500+player.pointDeg*4,.03);}
+});
+function endWheelDrag(){
+  if(!wheelDrag)return;
+  wheelDrag=null;showMsg(wheelDesc());
+}
+wheelRow.addEventListener('pointerup',endWheelDrag);
+wheelRow.addEventListener('pointercancel',endWheelDrag);
+/* 큰 휠의 위쪽(휘어진 림·스포크)만 잘라 보여줍니다 */
+const wheelCv=document.getElementById('wheelCv'),wctx=wheelCv.getContext('2d');
+function drawWheel(){
+  if(wheelRow.classList.contains('hidden'))return;
+  const cw=wheelRow.clientWidth,ch=wheelRow.clientHeight;
+  if(!cw||!ch)return;
+  const dpr=devicePixelRatio||1;
+  if(wheelCv.width!==Math.round(cw*dpr)||wheelCv.height!==Math.round(ch*dpr)){
+    wheelCv.width=Math.round(cw*dpr);wheelCv.height=Math.round(ch*dpr);}
+  wctx.setTransform(dpr,0,0,dpr,0,0);
+  wctx.clearRect(0,0,cw,ch);
+  const cx=cw/2,cy=ch+150,R=190;                 // 중심은 화면 아래, 위쪽 호만 보임
+  const rot=wheelSign()*(player.pointDeg-45)*2.4*DEG;  // 뱃머리가 도는 방향과 같은 쪽으로 휠 회전
+  // 림 (휘어진 휠 테두리)
+  wctx.strokeStyle='#8a4b1f';wctx.lineWidth=15;
+  wctx.beginPath();wctx.arc(cx,cy,R,Math.PI*1.18,Math.PI*1.82);wctx.stroke();
+  wctx.strokeStyle='#c47a3a';wctx.lineWidth=6;
+  wctx.beginPath();wctx.arc(cx,cy,R-3,Math.PI*1.18,Math.PI*1.82);wctx.stroke();
+  // 스포크 + 손잡이 (휠과 함께 회전)
+  for(let i=0;i<8;i++){
+    const a=-Math.PI/2+rot+i*Math.PI/4;
+    if(Math.sin(a)>-0.25)continue;               // 위쪽에 보이는 것만
+    const x1=cx+Math.cos(a)*(R-72),y1=cy+Math.sin(a)*(R-72);
+    const x2=cx+Math.cos(a)*(R+17),y2=cy+Math.sin(a)*(R+17);
+    wctx.strokeStyle='#a05a24';wctx.lineWidth=7;wctx.lineCap='round';
+    wctx.beginPath();wctx.moveTo(x1,y1);wctx.lineTo(x2,y2);wctx.stroke();
+    wctx.fillStyle='#e8a558';wctx.beginPath();wctx.arc(x2,y2,7,0,7);wctx.fill();
+  }
+  wctx.lineCap='butt';
+  // 가운데 표시(45°) 눈금
+  wctx.strokeStyle='rgba(255,209,102,.9)';wctx.lineWidth=3;
+  wctx.beginPath();wctx.moveTo(cx,2);wctx.lineTo(cx,16);wctx.stroke();
+  // 글자
+  wctx.textAlign='center';
+  wctx.fillStyle='rgba(3,32,54,.85)';
+  wctx.beginPath();wctx.roundRect(cx-82,6,164,30,15);wctx.fill();
+  wctx.fillStyle='#ffd166';wctx.font='bold 19px sans-serif';
+  wctx.fillText('⚙ 휠 각도 '+Math.round(player.pointDeg)+'°',cx,28);
+  wctx.fillStyle='#bcd7ea';wctx.font='bold 13.5px sans-serif';
+  const rightWide=wheelSign()>0;   // 오른쪽 스와이프가 넓게인지 좁게인지는 택에 따라 다름
+  wctx.fillText('◀ 쓸면 '+(rightWide?'좁게':'넓게')+
+    '        손가락으로 쓸어 돌리세요        쓸면 '+(rightWide?'넓게':'좁게')+' ▶',cx,ch-8);
+}
+/* 자동으로 방향을 잡는 구간: 반환점 돌 때와 피니시로 향할 때 */
+function autoPilotReason(){
+  if(state!=='play'||player.finished)return null;
+  if(player.leg===1&&player.roundStep>0)return '반환점 자동 조향 중';
+  if(player.leg===2&&player.y<230)return '피니시 자동 조향 중';
+  return null;
+}
+function updateBtn(){
+  document.getElementById('soundBtn').classList.toggle('hidden',state!=='play');
+  if(state!=='play'){btn.classList.add('hidden');wheelRow.classList.add('hidden');
+    crewRow.classList.add('hidden');sailRow.classList.add('hidden');return;}
+  btn.classList.remove('hidden');wheelRow.classList.toggle('hidden',!!seq);
+  crewRow.classList.toggle('hidden',!(seq&&level!=='beginner'));
+  const showSail=level==='advanced'&&player.leg===2&&!seq;
+  sailRow.classList.toggle('hidden',!showSail);
+  if(showSail&&!sailSeen){sailSeen=true;sailRow.classList.add('pulse');
+    showMsg('새 버튼! 제네이커·스피네이커를 올릴 수 있어요');
+    setTimeout(()=>sailRow.classList.remove('pulse'),2200);}
+  updateSailBtns();
+  const rounding=player.leg===1&&player.roundStep>0;
+  const pickCrew=!!seq&&level!=='beginner';
+  btn.disabled=rounding;btn.classList.toggle('hidden',pickCrew);
+  btn.textContent=rounding?'🤖 AUTO PILOT · 반환점 도는 중…'
+    :pickCrew?'확대 화면 보고 크루를 골라 누르세요'
+    :seq?stepLabel().split('—')[1].trim()+'!'
+        :(player.leg===1?'태킹!':'자이빙!');
+}
+function startRace(){
+  stopPractice();
+  reset();state='count';countT=3.2;
+  document.getElementById('startScr').classList.add('hidden');
+  document.getElementById('resultScr').classList.add('hidden');
+  btn.classList.add('hidden');wheelRow.classList.add('hidden');
+  crewRow.classList.add('hidden');sailRow.classList.add('hidden');beep(660,.1);
+}
+function finishRace(){
+  state='result';btn.classList.add('hidden');wheelRow.classList.add('hidden');
+  crewRow.classList.add('hidden');sailRow.classList.add('hidden');
+  const r=rank(),t=raceT;
+  let bestMsg='';
+  if(!bestTime||t<bestTime){bestTime=t;localStorage.setItem('tsr_best_'+level,t);
+    bestMsg='<br/>'+LEVEL_NAME[level]+' 최고 기록 경신!';}
+  document.getElementById('resultTitle').textContent=
+    r===1?'우승! 🏆':r+'위로 피니시!';
+  document.getElementById('resultBody').innerHTML=
+    LEVEL_NAME[level]+' · 기록 <b>'+t.toFixed(1)+'초</b> · '+r+'위 / 4척<br/>'+
+    '태킹·자이빙 '+tackCount+'회 · 퍼펙트 '+perfectCount+'회 · 벌칙 '+penaltyCount+'회<br/>'+
+    ['스키퍼','시트 놓기','시트 당기기'].map((nm,i)=>{const v=seqStats[['skipper','release','pull'][i]];
+      return nm+' '+(v[1]?Math.round(v[0]/v[1]*100)+'%':'-');}).join(' · ')+
+    bestMsg+'<br/><span class="small">퍼펙트 타이밍이 많을수록 속도를 덜 잃어요.</span>';
+  document.getElementById('resultScr').classList.remove('hidden');
+  beep(r===1?1040:780,.3);
+}
+function press(){
+  if(state!=='play')return;
+  if(seq&&level!=='beginner'){showMsg('아래에서 맞는 크루 버튼을 골라 누르세요');return;}
+  if(seq)finishStep(seq.t/seq.dur); else startSeq();
+}
+btn.addEventListener('pointerdown',e=>{e.preventDefault();press();});
+addEventListener('keydown',e=>{
+  if(e.code==='ArrowLeft'){e.preventDefault();adjustWheel(-1);}
+  else if(e.code==='ArrowRight'){e.preventDefault();adjustWheel(1);}
+  else if(e.code==='Space'){e.preventDefault();
+    if(state==='start'){ if(!document.getElementById('hubScr').classList.contains('hidden'))startRace(); else if(howPage<HOW_PAGES-1)showPage(howPage+1); else openHub(); }
+    else if(state==='result')startRace(); else press();}
+});
+document.getElementById('startBtn').addEventListener('click',()=>openHub());
+document.getElementById('skipBtn').addEventListener('click',()=>openHub());
+/* 인트로 태킹 따라해보기: 실제 레이스와 같은 3단계 타이밍 연습 */
+const practiceLabel=document.getElementById('practiceLabel');
+const practiceResult=document.getElementById('practiceResult');
+const practiceBtn=document.getElementById('practiceBtn');
+const practiceMidBtn=document.getElementById('practiceMidBtn');
+const practiceNeedle=document.getElementById('practiceNeedle');
+const practiceZoom=document.getElementById('practiceZoom');
+const practiceCrewRow=document.getElementById('practiceCrewRow');
+const practiceGuide=document.getElementById('practiceGuide');
+const practiceGuideEls=[...document.querySelectorAll('#practiceGuide p[data-guide]')];
+const modeBtns=[...document.querySelectorAll('#practiceModeRow button')];
+let lastGuideKey='';
+const PRACTICE_STEPS=['① 스키퍼 — 휠 돌려!','② 스타보드맨 — 시트 놓아!','③ 포트맨 — 시트 당겨!'];
+const PRACTICE_ROLES=['skipper','starboard','port'];
+let practice=null;
+function practiceZones(center){
+  const set=(id,half)=>{const el=document.getElementById(id);
+    el.style.left=((center-half)*100)+'%';el.style.width=(half*200)+'%';};
+  set('practiceZ1',0.20);set('practiceZ2',0.11);set('practiceZ3',0.045);
+}
+/* 돛·바다 위 글자 뒤에 어두운 알약을 깔아 또렷하게 보이게 합니다 */
+function labelPill(g,x,y,text,font,fg){
+  g.save();g.font=font;g.textAlign='center';g.textBaseline='middle';
+  const fs=parseInt(font.match(/(\d+)px/)[1],10);
+  const w=g.measureText(text).width+24,h=fs+16,r=h/2;
+  g.beginPath();g.moveTo(x-w/2+r,y-h/2);
+  g.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);g.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);
+  g.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);g.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);
+  g.closePath();g.fillStyle='rgba(3,32,54,.90)';g.fill();
+  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=2;g.stroke();
+  g.fillStyle=fg||'#fff';g.fillText(text,x,y+1);g.restore();
+}
+/* 중급 연습 확대 화면: 실제 중급과 같은 배치(지브는 마스트 앞, 메인세일은 뒤, 크루 3명) */
+function drawPracticeZoom(pos){
+  const c=practiceZoom.getContext('2d');
+  const CW=practiceZoom.width,CH=practiceZoom.height,W2=640,H2=500;
+  const sc=Math.min(CW/W2,CH/H2);
+  const now=performance.now();
+  const step=practice?Math.min(2,practice.step):0;
+  const prog=practice?Math.min(1,(step+Math.min(1,pos||0))/3):0;
+  const ease=prog*prog*(3-2*prog);
+  const boomSide=1-2*ease;              // 포트 택에서 시작해 붐이 반대쪽으로 넘어감
+  c.clearRect(0,0,CW,CH);
+  const g=c.createLinearGradient(0,0,0,CH);
+  g.addColorStop(0,'#0a4d7a');g.addColorStop(1,'#063a5e');
+  c.fillStyle=g;c.fillRect(0,0,CW,CH);
+  c.save();c.translate((CW-W2*sc)/2,(CH-H2*sc)/2);c.scale(sc,sc);
+  c.fillStyle='#ffd166';c.font='bold 30px sans-serif';c.textAlign='center';
+  c.fillText('🔍 확대 화면 — 태킹 중',W2/2,42);
+  c.fillStyle='#7CFC9A';c.font='bold 22px sans-serif';
+  c.fillText('바람 ↓',W2/2,74);
+  const cx=W2/2,bowY=82,sternY=H2-46,mastY=232,hullW=140;
+  c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=3;
+  for(let i=0;i<4;i++){const wy=bowY+52+i*78+Math.sin(now/300+i)*4;
+    c.beginPath();c.moveTo(28,wy);c.quadraticCurveTo(cx,wy-12,W2-28,wy);c.stroke();}
+  // 선체 (선수 위)
+  c.fillStyle='#f4f7fa';c.strokeStyle='#274b63';c.lineWidth=4;
+  c.beginPath();c.moveTo(cx,bowY);
+  c.quadraticCurveTo(cx+hullW,bowY+120,cx+hullW*0.82,sternY);
+  c.lineTo(cx-hullW*0.82,sternY);
+  c.quadraticCurveTo(cx-hullW,bowY+120,cx,bowY);c.fill();c.stroke();
+  c.fillStyle='#dbe9f3';
+  c.beginPath();c.ellipse(cx,mastY+76,hullW*0.62,82,0,0,7);c.fill();
+  // 지브: 마스트 앞(선수쪽). 놓은 뒤(2단계) 펄럭이고 당기면(3단계) 반대쪽으로 펴짐
+  const flutter=step===0?3:step===1?20:Math.max(3,20-(pos||0)*15);
+  const jibClewX=cx+boomSide*130+Math.sin(now/45)*flutter;
+  const jibClewY=mastY+48+Math.cos(now/60)*flutter*0.5;
+  c.fillStyle='rgba(255,255,255,.96)';c.strokeStyle='#274b63';c.lineWidth=3;
+  c.beginPath();c.moveTo(cx,mastY-8);c.lineTo(cx,bowY+12);
+  for(let i=1;i<=4;i++){const f=i/4;
+    c.lineTo(cx+(jibClewX-cx)*f+Math.sin(now/40+i*1.7)*flutter*f,
+             bowY+12+(jibClewY-bowY-12)*f);}
+  c.closePath();c.fill();c.stroke();
+  labelPill(c,cx+boomSide*76,bowY+84,'지브'+(flutter>9?' 펄럭이는 중!':''),
+    'bold 26px sans-serif','#fff');
+  // 메인세일: 마스트 뒤, 지브와 분리
+  const boomX=cx+boomSide*170,boomY=sternY-38;
+  c.fillStyle='rgba(255,243,205,.97)';
+  c.beginPath();c.moveTo(cx,mastY-6);c.lineTo(cx+boomSide*24,mastY-84);
+  c.quadraticCurveTo(cx+boomSide*98,(mastY+boomY)/2,boomX,boomY);
+  c.lineTo(cx,boomY-12);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#274b63';c.lineWidth=7;
+  c.beginPath();c.moveTo(cx,boomY-12);c.lineTo(boomX,boomY);c.stroke();
+  labelPill(c,cx+boomSide*82,boomY-54,'메인세일','bold 26px sans-serif','#ffe3a3');
+  c.fillStyle='#274b63';c.beginPath();c.arc(cx,mastY,9,0,7);c.fill();
+  // 시트: 놓는 쪽(스타보드맨)은 놓은 뒤 느슨한 점선, 당기는 쪽(포트맨)은 당길 때 팽팽하게
+  const crewPos={
+    skipper:{x:cx,y:sternY-50,c:'#e63946',label:'스키퍼'},
+    port:{x:cx-98,y:mastY+96,c:'#f4a261',label:'포트맨'},
+    starboard:{x:cx+98,y:mastY+96,c:'#2a9d8f',label:'스타보드맨'}};
+  c.lineWidth=4;
+  c.strokeStyle=step>=1?'rgba(255,255,255,.45)':'#ffd166';
+  c.setLineDash(step>=1?[8,9]:[]);
+  c.beginPath();c.moveTo(jibClewX,jibClewY);
+  c.quadraticCurveTo((jibClewX+crewPos.starboard.x)/2,
+    (jibClewY+crewPos.starboard.y)/2+(step>=1?38:0),
+    crewPos.starboard.x,crewPos.starboard.y);c.stroke();
+  c.strokeStyle=step>=2?'#7CFC9A':'rgba(255,255,255,.45)';
+  c.setLineDash(step>=2?[]:[8,9]);
+  c.beginPath();c.moveTo(jibClewX,jibClewY);
+  c.lineTo(crewPos.port.x,crewPos.port.y);c.stroke();
+  c.setLineDash([]);
+  // 크루 3명: 지금 차례인 사람이 금색으로 빛남
+  const active=PRACTICE_ROLES[step];
+  for(const role of ['port','starboard','skipper']){
+    const cr=crewPos[role],isAct=role===active&&practice&&practice.step<3;
+    const bob=isAct?Math.sin(now/80)*6:0;
+    const lean=isAct?(role==='skipper'?Math.sin(now/120)*9:(role==='port'?-8:8)):0;
+    const x=cr.x+lean,y=cr.y+bob,r=isAct?36:27;
+    if(isAct){c.strokeStyle='#ffd166';c.lineWidth=6;
+      c.beginPath();c.arc(x,y,r+11+Math.sin(now/90)*4,0,7);c.stroke();}
+    c.fillStyle=cr.c;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    c.strokeStyle='#fff';c.lineWidth=4;c.stroke();
+    c.fillStyle='#ffe0bd';c.beginPath();c.arc(x,y-r*0.32,r*0.42,0,7);c.fill();
+    c.strokeStyle='#274b63';c.lineWidth=2;c.stroke();
+    c.strokeStyle=cr.c;c.lineWidth=9;c.lineCap='round';
+    c.beginPath();c.moveTo(x,y+6);
+    c.lineTo(x+(role==='port'?-r-12:role==='starboard'?r+12:Math.sin(now/120)*15),
+             y+(role==='skipper'?r+9:-9));c.stroke();c.lineCap='butt';
+  }
+  // 스키퍼 휠 (뱃머리가 도는 방향과 같게 회전)
+  c.save();c.translate(cx,sternY-8);c.rotate(-ease*Math.PI*1.6);
+  c.strokeStyle='#e63946';c.lineWidth=6;
+  c.beginPath();c.arc(0,0,25,0,7);c.stroke();
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;
+    c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*25,Math.sin(a)*25);c.stroke();}
+  c.restore();
+  c.restore();
+}
+/* 정지 스텝 가이드: 단계와 진행 위치에 따라 지금 장면을 표시합니다.
+   1단계 스키퍼 → 2단계 초반 지브 펄럭임 → 2단계 후반 시트 풀기 → 3단계 당기기 */
+function guideLineIndex(step,pos){
+  if(step===0)return 0;
+  if(step===1)return pos<0.45?1:2;
+  return 3;
+}
+function updatePracticeGuide(pos){
+  practiceGuide.classList.toggle('hidden',practiceMode!=='step');
+  if(practiceMode!=='step')return;
+  let active=-1,done=-1;
+  if(!practice){/* 시작 전: 체크리스트만 보여줌 */}
+  else if(practice.step>=3)done=3;
+  else{active=guideLineIndex(practice.step,pos||0);done=active-1;}
+  const key=active+'/'+done;
+  if(key===lastGuideKey)return;
+  lastGuideKey=key;
+  practiceGuideEls.forEach((el,i)=>{
+    el.classList.toggle('on',i===active);
+    el.classList.toggle('done',i<=done);
+  });
+}
+function setPracticeMode(m){
+  if(!['step','live'].includes(m))return;
+  const wasRunning=!!practice;
+  if(practice)stopPractice();                 // 방식 바꾸면 연습은 처음부터
+  practiceMode=m;localStorage.setItem('tsr_practice_mode',m);
+  modeBtns.forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m));});
+  document.getElementById('practiceBox').classList.toggle('step-mode',m==='step');
+  lastGuideKey='';updatePracticeGuide(0);
+  if(state==='start'){
+    syncPracticeLevel();
+    practiceResult.textContent=m==='step'
+      ?'⏸ 정지 스텝이에요. 화면이 멈춘 채 한 장면씩, 시간 제한 없이 따라해 보세요.'
+      :'1× 실시간이에요. 바늘이 초록 구간에 올 때 누르세요.';
+    if(wasRunning)practiceLabel.textContent='방식을 바꿨어요. 연습 버튼을 다시 누르세요!';
+  }
+  if(state==='start'&&typeof fitPage==='function')fitPage();
+  beep(m==='step'?440:660,.06);
+}
+modeBtns.forEach(b=>b.addEventListener('click',()=>setPracticeMode(b.dataset.mode)));
+modeBtns.forEach(b=>b.classList.toggle('on',b.dataset.mode===practiceMode));
+document.getElementById('practiceBox').classList.toggle('step-mode',practiceMode==='step');
+updatePracticeGuide(0);
+function stopPractice(){
+  if(practice){cancelAnimationFrame(practice.raf);clearTimeout(practice.timer);practice=null;}
+  document.getElementById('practiceBox').classList.remove('mid-on','beginner-on','done');
+}
+/* 선택한 단계의 연습만 보여줍니다.
+   초급: 큰 버튼 연습만 / 중급·고급: 확대 화면을 크게 미리 보여주고 크루 버튼 연습만 */
+function syncPracticeLevel(){
+  const box=document.getElementById('practiceBox');
+  box.classList.remove('level-beginner','level-intermediate','level-advanced');
+  box.classList.add('level-'+level);
+  if(practice)return;
+  const mid=level!=='beginner';
+  practiceZoom.classList.toggle('hidden',!mid);
+  practiceCrewRow.classList.toggle('hidden',!mid);
+  practiceBtn.textContent='▶ 초급 연습';
+  practiceMidBtn.textContent=level==='advanced'?'고급 연습':'중급 연습';
+  practiceLabel.textContent=practiceMode==='step'
+    ?'⏸ 정지 스텝 — 한 장면씩 천천히 따라해 보세요!'
+    :(mid?'확대 화면에서 빛나는 크루를 골라 누르세요!':'초록 구간에서 다시 누르세요!');
+  practiceResult.textContent=practiceMode==='step'
+    ?'시간 제한이 없어요. 맞는 크루를 누르면 다음 장면으로 넘어가요.'
+    :(mid?'아래 버튼을 누르면 확대 화면으로 연습이 시작돼요.'
+        :'실제 레이스와 같은 3단계예요.');
+  lastGuideKey='';updatePracticeGuide(0);
+  if(typeof fitPage==='function')fitPage();
+  if(mid)drawPracticeZoom(0);
+}
+function practiceStepStart(){
+  practice.center=0.52+Math.random()*0.24;
+  practice.baseDur=Math.max(0.7,(1.05-effWind()*0.026))*1000;  // 연습은 조금 여유 있게
+  practice.dur=practice.baseDur;                               // 1× 실시간
+  practice.t0=performance.now();practice.running=true;
+  practiceZones(practice.center);
+  const mid=practice.mode==='intermediate';
+  if(practiceMode==='step'){
+    // 정지 스텝: 바늘·타이머 없이 장면을 멈춰 놓고, 맞는 크루를 누르면 다음 장면으로
+    practiceNeedle.style.left='50%';
+    practiceZoom.dataset.pos='0.5';
+    practiceLabel.textContent='⏸ 정지 스텝 '+(practice.step+1)+'/3 · '+
+      PRACTICE_STEPS[practice.step]+(mid?'  아래에서 맞는 크루를 누르세요!':'  버튼을 누르면 다음 장면!');
+    practiceBtn.textContent=mid?'▶ 초급 연습':'다음 장면 ▶';
+    practiceMidBtn.textContent=mid?'크루 선택!':'중급 연습';
+    updatePracticeGuide(0.5);
+    if(mid)drawPracticeZoom(0.5);
+    return;
+  }
+  practiceLabel.textContent=PRACTICE_STEPS[practice.step]+
+    (mid?'  빛나는 크루를 초록에서!':'  초록 구간에서 누르세요!');
+  practiceBtn.textContent=mid?'▶ 초급 연습':'지금!';
+  practiceMidBtn.textContent=mid?'지금! 크루!':'중급 연습';
+  updatePracticeGuide(0);
+  if(mid)drawPracticeZoom(0);
+  const tick=now=>{
+    if(!practice||!practice.running)return;
+    const pos=(now-practice.t0)/practice.dur;
+    practiceNeedle.style.left=(Math.min(1,pos)*100)+'%';
+    practiceZoom.dataset.pos=Math.min(1,pos);
+    updatePracticeGuide(Math.min(1,pos));
+    if(practice.mode==='intermediate')drawPracticeZoom(Math.min(1,pos));
+    if(pos>=1){practiceJudge(1.15);return;}
+    practice.raf=requestAnimationFrame(tick);
+  };
+  practice.raf=requestAnimationFrame(tick);
+}
+function practiceJudge(pos,wrongCrew){
+  if(!practice||!practice.running)return;
+  if(practiceMode==='step'){
+    if(wrongCrew){                              // 정지 스텝에선 틀려도 안 넘어감
+      beep(240,.12);
+      practiceResult.innerHTML='다른 크루예요! 확대 화면에서 <b>금색으로 빛나는 크루</b>를 눌러보세요.';
+      return;
+    }
+    beep(880,.09);
+    practice.results.push({t:'완료',q:1,f:880});
+    practice.step++;
+    if(practice.step>=3){
+      practice.running=false;
+      updatePracticeGuide(1);
+      if(practice.mode==='intermediate')drawPracticeZoom(1);
+      practiceLabel.textContent='정지 스텝 완료! 순서가 손에 익었으면 1× 실시간으로 해보세요 🎉';
+      practiceResult.innerHTML='① 스키퍼 → ② 시트 놓기 → ③ 시트 당기기 완료'+
+        '<br/>준비되면 아래 「다음 →」으로 넘어가세요.';
+      practiceBtn.textContent='↻ 다시 연습';
+      practiceMidBtn.textContent='↻ 다시 연습';
+      const box=document.getElementById('practiceBox');
+      box.classList.remove('mid-on','beginner-on');
+      box.classList.add('done');
+      fitPage();
+      practice=null;
+      return;
+    }
+    practiceResult.textContent='좋아요! 다음 장면이에요.';
+    practiceStepStart();
+    return;
+  }
+  practice.running=false;cancelAnimationFrame(practice.raf);
+  practiceZoom.dataset.pos=Math.min(1,pos);
+  updatePracticeGuide(Math.min(1,pos));
+  if(practice.mode==='intermediate')drawPracticeZoom(Math.min(1,pos));
+  const d=Math.abs(pos-practice.center);
+  const j=wrongCrew?{t:'다른 크루예요!',q:0.4,f:240}
+        :d<0.045?{t:'퍼펙트!',q:1,f:1040}:d<0.11?{t:'굿',q:0.85,f:880}
+        :d<0.20?{t:'오케이',q:0.65,f:660}:{t:'아쉬움…',q:0.4,f:330};
+  practice.results.push(j);beep(j.f,.1);
+  practiceResult.innerHTML=PRACTICE_STEPS[practice.step].split('—')[0].trim()+
+    ' <b>'+j.t+'</b>'+(wrongCrew?' 확대 화면에서 금색으로 빛나는 크루를 누르세요.':
+    j.q===1?' 가운데 밝은 초록을 정확히 맞혔어요!':
+    j.q>=0.65?' 좋아요. 가운데 밝은 초록을 노려보세요.':' 바늘이 초록에 들어올 때 눌러보세요.');
+  practice.step++;
+  if(practice.step>=3){
+    updatePracticeGuide(1);
+    const avg=practice.results.reduce((s,r)=>s+r.q,0)/3;
+    practiceLabel.textContent=avg>=0.99?'롤 태킹! 3단계 전부 퍼펙트예요 🎉':
+      avg>=0.8?'잘하셨어요! 이 호흡이면 속도를 덜 잃어요.':
+      '연습 완료! 한 번 더 해보면 손에 익어요.';
+    practiceResult.innerHTML='결과: '+practice.results.map(r=>r.t).join(' · ')+
+      '<br/>준비되면 아래 「다음 →」으로 넘어가세요.';
+    practiceBtn.textContent='↻ 다시 연습';
+    practiceMidBtn.textContent='↻ 다시 연습';
+    const box=document.getElementById('practiceBox');
+    box.classList.remove('mid-on','beginner-on');
+    box.classList.add('done');
+    fitPage();
+    const done=practice;practice=null;
+    return;
+  }
+  practiceBtn.textContent=practice.mode==='intermediate'?'▶ 초급 연습':'다음 단계…';
+  practiceMidBtn.textContent=practice.mode==='intermediate'?'다음 단계…':'중급 연습';
+  practice.timer=setTimeout(()=>{if(practice)practiceStepStart();},650);
+}
+function startPractice(mode){
+  if(practice)return;
+  if(mode==='beginner'&&level!=='beginner')return;   // 초급 연습은 초급에서만
+  if(mode==='intermediate'&&level==='beginner')return;                       // 진행 중이거나 단계 사이 짧은 대기 중
+  practice={mode,step:0,results:[],running:false,raf:0,timer:0,center:0.62,dur:900,baseDur:900,t0:0};
+  lastGuideKey='';
+  const box=document.getElementById('practiceBox');
+  box.classList.remove('done');
+  box.classList.toggle('mid-on',mode==='intermediate');
+  box.classList.toggle('beginner-on',mode==='beginner');
+  const mid=mode==='intermediate';
+  practiceZoom.classList.toggle('hidden',!mid);
+  practiceCrewRow.classList.toggle('hidden',!mid);
+  fitPage();
+  practiceResult.textContent=practiceMode==='step'
+    ?'⏸ 화면이 멈춰 있어요. 가이드를 보고 맞는 크루를 누르면 다음 장면으로 넘어가요.'
+    :(mid?'확대 화면에서 금색으로 빛나는 크루 버튼을, 바늘이 초록 구간에 올 때 누르세요!'
+        :'바늘이 움직여요. 초록 구간에서 버튼을 누르세요!');
+  beep(520,.07);practiceStepStart();
+}
+practiceBtn.addEventListener('click',()=>{
+  if(practice&&practice.running&&practice.mode==='beginner'){
+    practiceJudge(practiceMode==='step'?0.5:(performance.now()-practice.t0)/practice.dur);return;}
+  startPractice('beginner');
+});
+practiceMidBtn.addEventListener('click',()=>startPractice('intermediate'));
+[['practiceCrewSkipper','skipper'],['practiceCrewPort','port'],
+ ['practiceCrewStarboard','starboard']].forEach(([id,role])=>
+  document.getElementById(id).addEventListener('click',()=>{
+    if(!practice||!practice.running||practice.mode!=='intermediate')return;
+    practiceJudge(practiceMode==='step'?0.5:(performance.now()-practice.t0)/practice.dur,
+                  role!==PRACTICE_ROLES[practice.step]);
+  }));
+practiceZones(0.62);practiceNeedle.style.left='0%';
+
+/* 설명 페이지 넘기기 */
+let howPage=0;
+const HOW_PAGES=4;
+function fitPage(){
+  // 예전에는 내용이 넘치면 페이지 전체를 축소해서 글자가 작아졌습니다.
+  // 이제는 축소하지 않고, 화면 높이에 맞춘 배치(연습 확대 화면 flex 등)로 한 화면에 넣습니다.
+  const pg=document.querySelector('.page.on');if(pg)pg.style.transform='';
+  // 확대 화면 캔버스를 실제 표시 크기와 같은 비율로 맞춰 배가 납작해지지 않게 합니다.
+  const z=document.getElementById('practiceZoom');
+  if(z&&!z.classList.contains('hidden')&&z.clientWidth>0&&z.clientHeight>0){
+    const h=Math.max(160,Math.min(720,Math.round(640*z.clientHeight/z.clientWidth)));
+    if(Math.abs(z.height-h)>4){
+      z.height=h;
+      if(typeof drawPracticeZoom==='function')
+        drawPracticeZoom(parseFloat(z.dataset.pos||'0'));
+    }
+  }
+}
+function showPage(n){
+  if(n!==2)stopPractice();
+  howPage=Math.max(0,Math.min(HOW_PAGES-1,n));
+  for(let i=0;i<HOW_PAGES;i++)document.getElementById('page'+i).classList.toggle('on',i===howPage);
+  document.querySelectorAll('#dots span').forEach((d,i)=>d.classList.toggle('on',i===howPage));
+  document.getElementById('prevBtn').classList.toggle('hidden',howPage===0);
+  document.getElementById('nextBtn').classList.toggle('hidden',howPage===HOW_PAGES-1);
+  document.getElementById('startBtn').classList.toggle('hidden',howPage!==HOW_PAGES-1);
+  const isPractice=howPage===2;
+  document.getElementById('homeActions').classList.toggle('hidden',howPage!==0);
+  const banner=document.getElementById('modeBanner');
+  banner.className=isPractice?'practiceMode':'explain';
+  banner.textContent=isPractice
+    ?'✋ 따라해보기 — 직접 누르기'
+    :'📖 설명 ('+(howPage===3?3:howPage+1)+'/3)';
+  document.getElementById('startScr').classList.toggle('practiceMode',isPractice);
+  document.querySelectorAll('#modeTabs button').forEach(b=>{
+    const on=+b.dataset.page===howPage;
+    b.classList.toggle('on-practice',on&&isPractice);
+    b.classList.toggle('on-explain',on&&!isPractice);
+  });
+  document.getElementById('nextBtn').textContent=
+    howPage===1?'✋ 연습으로 →':howPage===2?'📖 룰로 →':'다음 →';
+  if(isPractice)syncPracticeLevel();
+  fitPage();
+}
+document.getElementById('nextBtn').addEventListener('click',()=>showPage(howPage+1));
+document.querySelectorAll('#modeTabs button').forEach(b=>
+  b.addEventListener('click',()=>showPage(+b.dataset.page)));
+document.getElementById('prevBtn').addEventListener('click',()=>showPage(howPage-1));
+showPage(0);
+document.getElementById('againBtn').addEventListener('click',()=>startRace());
+document.getElementById('homePractice').addEventListener('click',()=>showPage(2));
+document.getElementById('homeStart').addEventListener('click',()=>openHub());
+document.getElementById('resultPracticeBtn').addEventListener('click',()=>{
+  state='start';reset();document.getElementById('resultScr').classList.add('hidden');
+  document.getElementById('startScr').classList.remove('hidden');showPage(2);updateBtn();});
+const soundBtn=document.getElementById('soundBtn');
+function syncSound(){soundBtn.textContent=muted?'🔇':'🔊';soundBtn.setAttribute('aria-pressed',muted);}
+soundBtn.addEventListener('click',()=>{muted=!muted;localStorage.setItem('tsr_muted',muted?'1':'0');syncSound();beep(700,.06);});
+syncSound();
+document.getElementById('changeLevelBtn').addEventListener('click',()=>{
+  state='start';reset();
+  document.getElementById('resultScr').classList.add('hidden');
+  document.getElementById('startScr').classList.remove('hidden');
+  showPage(0);updateBtn();
+});
+/* 단계 선택 */
+const LEVEL_DESC={
+  beginner:'초급 — 큰 버튼으로 3단계 타이밍',
+  intermediate:'중급 — 확대 화면에서 크루 고르기',
+  advanced:'고급 — 스피네이커·조류·돌풍 추가'};
+function setLevel(l){
+  level=l;localStorage.setItem('tsr_level',l);
+  bestTime=+(localStorage.getItem('tsr_best_'+l)||0);
+  document.querySelectorAll('#levelRow button').forEach(b=>{
+    b.classList.toggle('on',b.dataset.level===l);
+    b.setAttribute('aria-pressed',String(b.dataset.level===l));});
+  document.getElementById('levelDesc').textContent=LEVEL_DESC[l];
+  if(typeof stopPractice==='function')stopPractice();
+  if(typeof syncPracticeLevel==='function')syncPracticeLevel();
+  reset();
+}
+document.querySelectorAll('#levelRow button').forEach(b=>
+  b.addEventListener('click',()=>{setLevel(b.dataset.level);beep(700,.06);}));
+setLevel(level);
+
+function update(now){
+  const rawDt=Math.min(.05,(now-last)/1000);last=now;
+  if(msgT>0)msgT-=rawDt;
+  const dt=rawDt;   // 배속 없음 — 레이스는 항상 1× 실시간
+  if(state==='count'){
+    countT-=dt;
+    if(countT<=0){state='play';showMsg('출발!');beep(1040,.2);updateBtn();}
+  }else if(state==='play'){
+    raceT+=dt;
+    updateWind(dt,now);
+    updateSeq(dt);
+    if(!seq)player.heading=angLerp(player.heading,desiredHeading(player),Math.min(1,dt*1.6));
+    if(!seq)player.sailSide=player.side;
+    moveBoat(player,dt);
+    checkLeg(player);
+    ais.forEach(a=>updateAI(a,dt));
+    checkRules(dt);
+    if(level==='advanced'&&downSail==='spinnaker'&&effWind()>15&&Math.random()<dt*0.3){
+      downSail=null;player.penaltyT=Math.max(player.penaltyT,3);penaltyCount++;
+      showMsg('브로칭! 스피네이커를 내리고 감속해요');beep(160,.35);updateBtn();
+    }
+    if(raceT>300)finishRace();   // 안전장치
+  }
+  draw();
+  requestAnimationFrame(update);
+}
+
+/* ---------- 그리기 ---------- */
+function sx(wx){return W/2+(wx-player.x);}
+function sy(wy){return H*0.52-(wy-player.y);}
+function draw(){
+  // 바다
+  const nowMs=performance.now();
+  const g=ctx.createLinearGradient(0,0,0,H);
+  const th=seaColors(),sea=th?th.sea:['#2f8fc4','#14719f','#0a5584','#063a5e'];
+  [0,.35,.7,1].forEach((p,i)=>g.addColorStop(p,sea[i]));
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // 햇빛이 물에 반짝이는 길 (화면 오른쪽 위 빛)
+  const sun=ctx.createRadialGradient(W*.78,-60,10,W*.78,-60,520);
+  sun.addColorStop(0,'rgba(255,222,150,.55)');sun.addColorStop(.45,'rgba(255,205,120,.16)');
+  sun.addColorStop(1,'rgba(255,205,120,0)');
+  ctx.fillStyle=sun;ctx.fillRect(0,0,W,H);
+  // 물결: 카메라를 따라 흐르는 짧은 곡선 + 반짝임
+  for(let i=0;i<110;i++){
+    const wx=((i*137)%760)-380, wy=((i*211)%1100)-100;
+    const x=sx(wx),y=sy(wy+Math.floor((player.y-wy)/1100)*1100);
+    if(x<-24||x>W+24||y<-12||y>H+12)continue;
+    const tw=.5+.5*Math.sin(nowMs/420+i*1.7), len=9+(i%5)*4;
+    ctx.strokeStyle='rgba(255,255,255,'+(.10+.22*tw)+')';ctx.lineWidth=1.6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x-len/2,y);
+    ctx.quadraticCurveTo(x,y-2.4,x+len/2,y);ctx.stroke();
+    if(i%9===0){ctx.fillStyle='rgba(255,236,180,'+(.25+.45*tw)+')';
+      ctx.beginPath();ctx.ellipse(x+len*.3,y-1,3.2,1.1,0,0,7);ctx.fill();}
+  }
+  ctx.lineCap='butt';
+  // 코스 경계
+  ctx.strokeStyle='rgba(255,209,102,.65)';ctx.lineWidth=2;ctx.setLineDash([10,8]);
+  [-BOUND,BOUND].forEach(bx=>{ctx.beginPath();ctx.moveTo(sx(bx),0);ctx.lineTo(sx(bx),H);ctx.stroke();});
+  ctx.setLineDash([]);
+  // 출발/피니시 라인
+  ctx.save();ctx.translate(...shakeOffset());
+  drawLine(0,'출발 · 피니시');
+  // 반환점
+  drawMark();
+  // 목표 방향 화살표
+  if(state==='play')drawGuide();
+  // 상대 배 → 내 배
+  drawWorld();
+  ais.forEach(a=>drawBoat(a));
+  drawBoat(player);
+  drawFx();
+  ctx.restore();
+  drawHUD();
+  drawOver();
+  if(seq&&level!=='beginner')drawZoomTack();
+  if(seq)drawTiming();
+  drawWheel();
+  const ap=autoPilotReason();
+  if(ap){
+    const ay=level==='advanced'?124:86;
+    ctx.fillStyle='rgba(20,90,50,.92)';roundRect(70,ay,W-140,66,12);ctx.fill();
+    ctx.strokeStyle='#7CFC9A';ctx.lineWidth=2;roundRect(70,ay,W-140,66,12);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';
+    ctx.fillText('AUTO PILOT · '+ap,W/2,ay+24);
+    ctx.font='bold 14px sans-serif';ctx.fillStyle='#b6ffd2';
+    ctx.fillText(player.leg===1?'왼쪽 출구로 나갑니다 · 현재 '+rank()+'위':'피니시까지 곧장 · 현재 '+rank()+'위',W/2,ay+58);
+  }
+  if(warn&&state==='play'){
+    const wy=(level==='advanced'?124:86)+(ap?72:0);
+    ctx.fillStyle='rgba(180,30,30,.88)';roundRect(30,wy,W-60,36,10);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';
+    ctx.fillText('⚠ '+warn,W/2,wy+23);
+  }
+  if(msgT>0&&state==='play'){
+    const msgY=seq?H-234:(level==='advanced'&&player.leg===2)?H-304:H-270;
+    ctx.fillStyle='rgba(0,0,0,.45)';roundRect(40,msgY,W-80,38,12);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';
+    ctx.fillText(msg,W/2,msgY+24);
+  }
+  if(state==='count'){
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff';ctx.font='bold 90px sans-serif';ctx.textAlign='center';
+    ctx.fillText(countT>0.4?Math.ceil(countT-0.2):'GO!',W/2,H/2);
+    ctx.font='bold 20px sans-serif';
+    ctx.fillText('바람 '+effWind().toFixed(0)+'노트 · 반환점까지!',W/2,H/2+52);
+  }
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawLine(wy,label){
+  const y=sy(wy);if(y<-40||y>H+40)return;
+  for(let i=0;i<14;i++){ctx.fillStyle=i%2?'#fff':'#123';
+    ctx.fillRect(sx(-BOUND)+i*(BOUND*2/14),y-5,BOUND*2/14,10);}
+  ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+  ctx.fillText(label,W/2,y-14);
+}
+function drawMark(){
+  const x=sx(MARK.x),y=sy(MARK.y);
+  if(y<-70||y>H+70)return;
+  // 도는 길: 오른쪽 입구 → 위 → 왼쪽 출구
+  ctx.strokeStyle='rgba(255,140,0,.75)';ctx.lineWidth=3;ctx.setLineDash([2,8]);
+  ctx.lineCap='round';ctx.beginPath();
+  ROUND_PTS.forEach((pt,i)=>{const px=sx(pt.x),py=sy(pt.y);
+    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+  ctx.stroke();ctx.setLineDash([]);
+  ROUND_PTS.forEach((pt,i)=>{
+    const px=sx(pt.x),py=sy(pt.y),next=player.leg===1&&player.roundStep===i;
+    ctx.fillStyle=next?'#ffd166':'#ff8c00';
+    ctx.beginPath();ctx.arc(px,py,next?11+Math.sin(performance.now()/140)*2.5:7,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  });
+  ctx.fillStyle='#ff8c00';ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
+  ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+  ctx.fillText('반환점',x,y-30);
+  ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffd166';
+  ctx.fillText(player.leg===1&&player.roundStep===0?'오른쪽 점으로 들어가세요':'',
+               sx(ROUND_PTS[0].x),sy(ROUND_PTS[0].y)+34);
+}
+function drawGuide(){
+  const tgt=player.leg===1?ROUND_PTS[Math.min(player.roundStep,ROUND_PTS.length-1)]:{x:0,y:0};
+  const tx=tgt.x, ty=tgt.y;
+  const dx=tx-player.x,dy=ty-player.y,d=Math.hypot(dx,dy);
+  if(d<120)return;
+  const a=Math.atan2(dx,dy);
+  const gx=W/2+Math.sin(a)*150, gy=H*0.52-Math.cos(a)*190;
+  ctx.save();ctx.translate(gx,gy);ctx.rotate(a);
+  ctx.fillStyle='rgba(255,209,102,.9)';
+  ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(10,10);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.fillStyle='#ffd166';ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+  ctx.fillText((player.leg===1?(player.roundStep===0?'반환점 오른쪽 ':'반환점 도는 중 '):'피니시 ')
+               +Math.round(d)+'m',gx,gy+30);
+}
+function drawBoat(b){
+  const x=sx(b.x),y=sy(b.y);
+  if(x<-70||x>W+70||y<-80||y>H+80)return;
+  // 물 위 그림자
+  ctx.fillStyle='rgba(2,30,52,.35)';
+  ctx.beginPath();ctx.ellipse(x+4,y+8,20,38,b.heading*DEG,0,7);ctx.fill();
+  ctx.save();ctx.translate(x,y);ctx.rotate(b.heading*DEG);
+  // 항적 거품 (선미 뒤로 퍼짐)
+  for(let i=0;i<7;i++){const fy=24+i*7,spread=6+i*2.2;
+    ctx.fillStyle='rgba(255,255,255,'+(.5-i*.06)+')';
+    ctx.beginPath();ctx.ellipse(-spread,fy,3.4,1.7,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(spread,fy,3.4,1.7,0,0,7);ctx.fill();}
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-6,24);ctx.lineTo(-15,24+b.speedKt*6);
+  ctx.moveTo(6,24);ctx.lineTo(15,24+b.speedKt*6);ctx.stroke();ctx.lineCap='butt';
+  // 선수 물살
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,-31);ctx.quadraticCurveTo(-9,-24,-13,-14);
+  ctx.moveTo(0,-31);ctx.quadraticCurveTo(9,-24,13,-14);ctx.stroke();
+  // 선체 (선수=위) — 빛 받는 쪽과 그늘
+  const hullG=ctx.createLinearGradient(-13,0,13,0);
+  hullG.addColorStop(0,'#c9d8e4');hullG.addColorStop(.45,'#ffffff');hullG.addColorStop(1,'#a9bfd2');
+  ctx.fillStyle=hullG;
+  ctx.strokeStyle='#274b63';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,-30);ctx.quadraticCurveTo(13,-8,11,22);
+  ctx.lineTo(-11,22);ctx.quadraticCurveTo(-13,-8,0,-30);ctx.fill();ctx.stroke();
+  const ss=b.sailSide;   // 돛이 있는 쪽(풍하)
+  // 고급: 내려갈 때 제네이커/스피네이커 (선수 앞쪽 큰 풍선 돛)
+  const ds=b.isPlayer?downSail:(level==='advanced'&&b.leg===2?'gennaker':null);
+  if(ds&&b.leg===2){
+    const flut=Math.sin(performance.now()/110)*2;
+    ctx.fillStyle=ds==='spinnaker'?'rgba(230,57,70,.92)':'rgba(42,157,143,.92)';
+    ctx.beginPath();
+    if(ds==='spinnaker'){ctx.moveTo(0,-52+flut);
+      ctx.quadraticCurveTo(30,-34,17,-2);ctx.quadraticCurveTo(0,4,-17,-2);
+      ctx.quadraticCurveTo(-30,-34,0,-52+flut);}
+    else{ctx.moveTo(2,-50+flut);
+      ctx.quadraticCurveTo(34,-30,19,0);ctx.quadraticCurveTo(2,2,-8,-8);
+      ctx.quadraticCurveTo(-4,-32,2,-50+flut);}
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  // 지브: 마스트 앞(선수쪽) — 돛 음영과 재봉선
+  const sailG=ctx.createLinearGradient(0,-27,ss*18,8);
+  sailG.addColorStop(0,'#ffffff');sailG.addColorStop(.6,b.sail);sailG.addColorStop(1,'#c7d6e2');
+  ctx.fillStyle=sailG;ctx.globalAlpha=.97;
+  ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(0,-27);ctx.lineTo(ss*15,4);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(39,75,99,.6)';ctx.lineWidth=1;ctx.stroke();
+  // 메인세일: 마스트 뒤, 지브와 분리
+  ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(ss*4,-16);ctx.lineTo(ss*21,19);ctx.closePath();ctx.fill();ctx.stroke();
+  // 붐
+  ctx.strokeStyle='#274b63';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(ss*21,19);ctx.stroke();
+  // 마스트
+  ctx.fillStyle='#274b63';ctx.beginPath();ctx.arc(0,-4,3,0,7);ctx.fill();
+  // 크루: 스키퍼(선미)·포트맨(왼쪽)·스타보드맨(오른쪽)
+  const crew=[{x:0,y:15,c:'#e63946',role:'skipper'},
+              {x:-8,y:3,c:'#f4a261',role:'port'},
+              {x:8,y:3,c:'#2a9d8f',role:'starboard'}];
+  let active=null;
+  if(b.isPlayer&&seq){
+    const c=crewNames(seq.fromSide);
+    active=seq.step===0?'skipper':
+      ((seq.step===1?c.release:c.pull)==='포트맨'?'port':'starboard');
+  }
+  crew.forEach(cr=>{
+    if(cr.role===active){
+      ctx.strokeStyle='#ffd166';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(cr.x,cr.y,8+Math.sin(performance.now()/90)*1.5,0,7);ctx.stroke();}
+    ctx.fillStyle=cr.c;ctx.beginPath();ctx.arc(cr.x,cr.y,4.5,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
+  });
+  ctx.restore();
+  // 이름·속도
+  ctx.fillStyle=b.isPlayer?'#ffd166':'#fff';
+  ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+  ctx.fillText(b.name+' '+b.speedKt.toFixed(1)+'노트',x,y+46);
+  if(b.penaltyT>0){ctx.fillStyle='#ff8fa3';ctx.font='bold 13px sans-serif';
+    ctx.fillText('벌칙 감속',x,y+63);}
+}
+function drawHUD(){
+  const hg=ctx.createLinearGradient(0,0,0,84);
+  hg.addColorStop(0,'rgba(8,52,84,.92)');hg.addColorStop(1,'rgba(4,34,58,.88)');
+  ctx.fillStyle=hg;roundRect(8,8,W-16,72,18);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.30)';ctx.lineWidth=1;roundRect(8,8,W-16,72,18);ctx.stroke();
+  ctx.textAlign='left';ctx.fillStyle='#fff';
+  // 바람 화살표 (바람이 불어오는 쪽 → 가는 쪽)
+  ctx.save();ctx.translate(34,36);ctx.rotate((windShift+180)*DEG);
+  ctx.fillStyle=gustT>0?'#ff8fa3':'#7CFC9A';
+  ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(9,9);ctx.lineTo(0,3);ctx.lineTo(-9,9);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.font='bold 19px sans-serif';
+  ctx.fillText('바람 '+effWind().toFixed(1)+'노트'+(gustT>0?' 돌풍!':''),58,32);
+  ctx.font='15px sans-serif';ctx.fillStyle='#d8ecf8';
+  const tackName=player.leg===1?(player.side===1?'포트 택':'스타보드 택'):'런';
+  ctx.fillText(tackName+' · 휠 '+Math.round(player.pointDeg)+'°'+(player.leg===1&&player.side*windShift>4?' · 유리!':''),58,56);
+  ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 19px sans-serif';
+  ctx.fillText(rank()+'위 / 4척',W-16,32);
+  ctx.font='15px sans-serif';ctx.fillStyle='#d8ecf8';
+  ctx.fillText(player.speedKt.toFixed(1)+'노트 · '+raceT.toFixed(0)+'초',W-16,56);
+  if(level==='advanced'&&state==='play'){
+    const arrows=['↑','↗','→','↘','↓','↙','←','↖'];
+    const ai=((Math.round(currentDir/45)%8)+8)%8;
+    ctx.textAlign='left';ctx.fillStyle='rgba(3,32,54,.82)';
+    roundRect(10,86,196,30,9);ctx.fill();
+    ctx.fillStyle='#9be7ff';ctx.font='bold 15px sans-serif';
+    ctx.fillText('조류 '+arrows[ai]+' '+currentKt.toFixed(1)+'노트'+
+      (downSail?' · '+(downSail==='gennaker'?'제네이커':'스피네이커')+' 중':''),20,106);
+  }
+  // 하단 안내
+  if(state==='play'&&!seq){
+    ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.font='15px sans-serif';
+    ctx.fillText(player.leg===1?'지그재그로 반환점 오른쪽 점까지!':'자이빙하며 피니시로!',W/2,(level==='advanced'&&player.leg===2)?H-252:H-192);
+  }
+}
+/* 중급 이상: 태킹/자이빙 확대 화면 — 크루와 지브 펄럭임을 크게 보여줍니다 */
+function drawZoomTack(){
+  const now=performance.now();
+  const prog=(seq.step+Math.min(1,seq.t/seq.dur))/3;
+  const ease=prog*prog*(3-2*prog);
+  const from=seq.fromSide,to=seq.toSide;
+  const boomSide=from+(to-from)*ease;              // 붐이 반대쪽으로 넘어감
+  const px=14,py=level==='advanced'?168:128,pw=W-28,ph=H-210-py;
+  const zg=ctx.createLinearGradient(0,py,0,py+ph);
+  zg.addColorStop(0,'rgba(24,110,160,.97)');zg.addColorStop(.55,'rgba(10,74,116,.97)');
+  zg.addColorStop(1,'rgba(5,48,80,.97)');
+  ctx.fillStyle=zg;roundRect(px,py,pw,ph,20);ctx.fill();
+  ctx.strokeStyle='#ffd166';ctx.lineWidth=2.5;roundRect(px,py,pw,ph,18);ctx.stroke();
+  ctx.fillStyle='#ffd166';ctx.font='bold 19px sans-serif';ctx.textAlign='center';
+  ctx.fillText('🔍 확대 화면 — '+seq.type+' 중',W/2,py+30);
+  // 바람 화살표 (위에서)
+  ctx.save();ctx.translate(W/2,py+58);ctx.rotate(windShift*DEG);
+  ctx.fillStyle='#7CFC9A';
+  ctx.beginPath();ctx.moveTo(0,16);ctx.lineTo(10,-8);ctx.lineTo(0,-2);ctx.lineTo(-10,-8);
+  ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle='#7CFC9A';ctx.font='bold 14px sans-serif';
+  ctx.fillText('바람 '+effWind().toFixed(0)+'노트',W/2+74,py+62);
+
+  const cx=W/2, bowY=py+80, sternY=py+ph-56, mastY=py+ph*0.42;
+  const hullW=104;
+  // 물결
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;
+  for(let i=0;i<5;i++){const wy=bowY+30+i*((sternY-bowY)/5)+Math.sin(now/300+i)*3;
+    ctx.beginPath();ctx.moveTo(px+18,wy);ctx.quadraticCurveTo(cx,wy-8,px+pw-18,wy);ctx.stroke();}
+  // 선체 (선수 위)
+  ctx.fillStyle='rgba(2,30,52,.35)';
+  ctx.beginPath();ctx.ellipse(cx+7,(bowY+sternY)/2+10,hullW*1.02,(sternY-bowY)/2,0,0,7);ctx.fill();
+  const zh=ctx.createLinearGradient(cx-hullW,0,cx+hullW,0);
+  zh.addColorStop(0,'#c9d8e4');zh.addColorStop(.45,'#ffffff');zh.addColorStop(1,'#a9bfd2');
+  ctx.fillStyle=zh;ctx.strokeStyle='#274b63';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(cx,bowY);
+  ctx.quadraticCurveTo(cx+hullW,bowY+90,cx+hullW*0.82,sternY);
+  ctx.lineTo(cx-hullW*0.82,sternY);
+  ctx.quadraticCurveTo(cx-hullW,bowY+90,cx,bowY);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#dbe9f3';
+  ctx.beginPath();ctx.ellipse(cx,mastY+52,hullW*0.62,58,0,0,7);ctx.fill();  // 콕핏
+
+  // 고급: 스피네이커/제네이커 풍선 (선수 앞)
+  if(level==='advanced'&&downSail&&player.leg===2){
+    const fl=Math.sin(now/90)*5;
+    ctx.fillStyle=downSail==='spinnaker'?'rgba(230,57,70,.94)':'rgba(42,157,143,.94)';
+    ctx.beginPath();ctx.moveTo(cx,bowY-6+fl);
+    ctx.quadraticCurveTo(cx+112,bowY+44,cx+66,mastY-6);
+    ctx.quadraticCurveTo(cx,mastY+14,cx-66,mastY-6);
+    ctx.quadraticCurveTo(cx-112,bowY+44,cx,bowY-6+fl);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';
+    ctx.fillText(downSail==='spinnaker'?'스피네이커':'제네이커',cx,bowY+52);
+  }
+
+  // 지브: 마스트 앞(선수쪽). 놓은 뒤(2단계부터) 펄럭이고, 당기면(3단계) 반대쪽으로 펴짐
+  const flutter=seq.step===0?2:seq.step===1?13:Math.max(2,13-(seq.t/seq.dur)*10);
+  const jibClewX=cx+boomSide*96+Math.sin(now/45)*flutter;
+  const jibClewY=mastY+34+Math.cos(now/60)*flutter*0.5;
+  ctx.fillStyle='rgba(255,255,255,.96)';ctx.strokeStyle='#274b63';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(cx,mastY-6);ctx.lineTo(cx,bowY+8);
+  // 펄럭이는 뒷전(리치): 물결 모양
+  for(let i=1;i<=4;i++){const f=i/4;
+    ctx.lineTo(cx+(jibClewX-cx)*f+Math.sin(now/40+i*1.7)*flutter*f,
+               bowY+8+(jibClewY-bowY-8)*f);}
+  ctx.closePath();ctx.fill();ctx.stroke();
+  labelPill(ctx,cx+boomSide*52,bowY+58,'지브'+(flutter>6?' 펄럭이는 중!':''),
+    'bold 17px sans-serif','#fff');
+
+  // 메인세일: 마스트 뒤, 붐과 함께 넘어감 (지브와 분리)
+  const boomX=cx+boomSide*128, boomY=sternY-26;
+  ctx.fillStyle='rgba(255,243,205,.97)';
+  ctx.beginPath();ctx.moveTo(cx,mastY-4);ctx.lineTo(cx+boomSide*16,mastY-58);
+  ctx.quadraticCurveTo(cx+boomSide*66,(mastY+boomY)/2,boomX,boomY);
+  ctx.lineTo(cx,boomY-8);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#274b63';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(cx,boomY-8);ctx.lineTo(boomX,boomY);ctx.stroke(); // 붐
+  labelPill(ctx,cx+boomSide*56,boomY-38,'메인세일','bold 17px sans-serif','#ffe3a3');
+  // 마스트
+  ctx.fillStyle='#274b63';ctx.beginPath();ctx.arc(cx,mastY,6,0,7);ctx.fill();
+
+  // 시트(줄): 지브 클루 → 크루 손. 놓은 쪽은 느슨하게(점선), 당기는 쪽은 팽팽하게
+  const c=crewNames(from);
+  const crewPos={
+    skipper:{x:cx,y:sternY-34,c:'#e63946',label:'스키퍼'},
+    port:{x:cx-72,y:mastY+68,c:'#f4a261',label:'포트맨'},
+    starboard:{x:cx+72,y:mastY+68,c:'#2a9d8f',label:'스타보드맨'}};
+  const relRole=c.release==='포트맨'?'port':'starboard';
+  const pullRole=c.pull==='포트맨'?'port':'starboard';
+  ctx.lineWidth=2.5;
+  ctx.strokeStyle=seq.step>=1?'rgba(255,255,255,.45)':'#ffd166';
+  ctx.setLineDash(seq.step>=1?[5,6]:[]);
+  ctx.beginPath();ctx.moveTo(jibClewX,jibClewY);
+  ctx.quadraticCurveTo((jibClewX+crewPos[relRole].x)/2,
+    (jibClewY+crewPos[relRole].y)/2+(seq.step>=1?26:0),
+    crewPos[relRole].x,crewPos[relRole].y);ctx.stroke();
+  ctx.strokeStyle=seq.step>=2?'#7CFC9A':'rgba(255,255,255,.45)';
+  ctx.setLineDash(seq.step>=2?[]:[5,6]);
+  ctx.beginPath();ctx.moveTo(jibClewX,jibClewY);
+  ctx.lineTo(crewPos[pullRole].x,crewPos[pullRole].y);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 크루 3명: 지금 차례인 사람이 크게 빛나고 움직임
+  const active=correctRole();
+  for(const role of ['port','starboard','skipper']){
+    const cr=crewPos[role],isAct=role===active;
+    const bob=isAct?Math.sin(now/80)*4:0;
+    const lean=isAct?(role==='skipper'?Math.sin(now/120)*6:(role==='port'?-5:5)):0;
+    const x=cr.x+lean,y=cr.y+bob,r=isAct?25:19;
+    if(isAct){ctx.strokeStyle='#ffd166';ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(x,y,r+7+Math.sin(now/90)*2.5,0,7);ctx.stroke();}
+    // 몸통 + 머리
+    ctx.fillStyle=cr.c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle='#ffe0bd';ctx.beginPath();ctx.arc(x,y-r*0.32,r*0.42,0,7);ctx.fill();
+    ctx.strokeStyle='#274b63';ctx.lineWidth=1.5;ctx.stroke();
+    // 팔: 시트를 잡는 방향
+    ctx.strokeStyle=cr.c;ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y+4);
+    ctx.lineTo(x+(role==='port'?-r-8:role==='starboard'?r+8:Math.sin(now/120)*10),
+               y+(role==='skipper'?r+6:-6));ctx.stroke();ctx.lineCap='butt';
+  }
+  // 스키퍼 휠 (돌아감)
+  const headDelta=((seq.toHeading-seq.fromHeading+540)%360)-180;
+  ctx.save();ctx.translate(cx,sternY-6);
+  ctx.rotate(ease*Math.PI*1.6*(headDelta>=0?1:-1));  // 뱃머리가 도는 방향과 같게
+  ctx.strokeStyle='#e63946';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.stroke();
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*17,Math.sin(a)*17);ctx.stroke();}
+  ctx.restore();
+}
+
+function drawTiming(){
+  const bx=36,bw=W-72,by=H-150,bh=26;
+  const pos=seq.ready>0?0:Math.min(1,seq.t/seq.dur);
+  ctx.fillStyle='rgba(5,42,70,.92)';
+  roundRect(18,H-196,W-36,92,18);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.30)';ctx.lineWidth=1;
+  roundRect(18,H-196,W-36,92,18);ctx.stroke();
+  ctx.fillStyle='#ffd166';ctx.font='bold 19px sans-serif';ctx.textAlign='center';
+  ctx.fillText(seq.ready>0?'준비 — 스키퍼부터!':seq.type+' '+stepLabel(),W/2,H-166);
+  ctx.fillStyle='#33566e';roundRect(bx,by,bw,bh,8);ctx.fill();
+  const zone=(half,color)=>{half*=zoneK();ctx.fillStyle=color;
+    ctx.fillRect(bx+(seq.center-half)*bw,by,half*2*bw,bh);};
+  zone(0.20,'#8a6d2f');zone(0.11,'#3f9e57');zone(0.045,'#7CFC9A');
+  const nx=bx+pos*bw;
+  ctx.fillStyle='#fff';ctx.fillRect(nx-3,by-6,6,bh+12);
+  ctx.fillStyle='#bcd7ea';ctx.font='14px sans-serif';
+  ctx.fillText(level==='beginner'?'초록 구간에서 버튼을 누르세요':'초록 구간에서 아래 크루 버튼을 누르세요',W/2,by+bh+22);
+}
+requestAnimationFrame(update);
+</script>
+<script>
+"use strict";
+/* ===================== 게임 확장: 사운드 · 아이템 · 스테이지 · 성장 ===================== */
+const G$=id=>document.getElementById(id);
+
+/* ---------- 저장 ---------- */
+const SAVE_KEY='tsr_career_v1';
+let career={coins:0,up:{hull:0,crew:0,magnet:0,boost:0,shield:0},stars:[0,0,0,0],unlocked:0,stage:0,ach:{},races:0,wins:0,music:true};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+  if(s)career=Object.assign(career,s,{up:Object.assign(career.up,s.up||{})});}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(career));}catch(e){}}
+
+const STAGES=[
+  {name:'맑은 오후',icon:'☀️',desc:'잔잔한 바다. 처음이라면 여기부터',ai:1.00,wind:0,logs:4,pools:0,gust:0,sea:['#2f8fc4','#14719f','#0a5584','#063a5e'],light:'255,222,150'},
+  {name:'붉은 노을',icon:'🌅',desc:'상대가 빨라지고 떠다니는 통나무 증가',ai:1.035,wind:1,logs:6,pools:1,gust:0.02,sea:['#c9786a','#8a5a86','#3b4a80','#172a55'],light:'255,170,110'},
+  {name:'폭풍 전야',icon:'⛈️',desc:'강풍·잦은 돌풍·소용돌이·비',ai:1.07,wind:2.5,logs:7,pools:3,gust:0.09,sea:['#5b7285','#3d586b','#243f55','#102433'],light:'200,220,235'},
+  {name:'달빛 결승',icon:'🌙',desc:'최강 상대와 겨루는 밤바다',ai:1.105,wind:1.5,logs:8,pools:3,gust:0.04,sea:['#24406e','#17305a','#0d2145','#06122b'],light:'190,205,255'}];
+const stage=()=>STAGES[career.stage]||STAGES[0];
+
+const UPGRADES=[
+  {id:'hull',name:'날렵한 선체',icon:'⛵',desc:'속도 +2.5%',cost:[80,160,300]},
+  {id:'crew',name:'크루 훈련',icon:'🎯',desc:'타이밍 구간 +10%',cost:[60,130,260]},
+  {id:'magnet',name:'코인 자석',icon:'🧲',desc:'코인 줍는 범위 확대',cost:[50,110,220]},
+  {id:'boost',name:'부스트 돛',icon:'🚀',desc:'부스트 시간 +0.8초',cost:[70,140,280]},
+  {id:'shield',name:'출발 방패',icon:'🛡️',desc:'방패를 갖고 출발',cost:[200]}];
+
+const MISSIONS=[
+  {id:'win',text:'1위로 피니시',r:50,ok:s=>s.rank===1},
+  {id:'perfect',text:'퍼펙트 3회',r:30,prog:()=>[perfectCount,3]},
+  {id:'combo',text:'4콤보 달성',r:40,prog:()=>[run.maxCombo,4]},
+  {id:'coin',text:'코인 12개 줍기',r:30,prog:()=>[run.coins,12]},
+  {id:'clean',text:'벌칙 없이 완주',r:35,ok:()=>penaltyCount===0},
+  {id:'boost',text:'부스트 2번 쓰기',r:25,prog:()=>[run.boosts,2]},
+  {id:'zone',text:'순풍 지대 2곳 통과',r:25,prog:()=>[run.zones,2]}];
+
+const ACH=[
+  ['first','첫 항해',()=>career.races>=1],
+  ['winner','첫 우승',()=>career.wins>=1],
+  ['roll','롤 태킹 마스터',()=>run.rolls>=1],
+  ['combo6','6콤보 호흡',()=>run.maxCombo>=6],
+  ['rich','코인 500개 보유',()=>career.coins>=500],
+  ['night','달빛 결승 우승',s=>career.stage===3&&s.rank===1],
+  ['three','별 3개 획득',s=>s.stars===3]];
+
+let run={coins:0,combo:0,maxCombo:0,boost:0,boostT:0,boosts:0,shield:0,zones:0,rolls:0,missions:[]};
+let items=[],parts=[],floats=[],shake=0,paused=false,settled=false;
+
+function pickMissions(){
+  const pool=MISSIONS.slice(),out=[];
+  while(out.length<3)out.push(pool.splice(Math.random()*pool.length|0,1)[0]);
+  return out;
+}
+let nextMissions=pickMissions();
+
+/* ---------- 사운드 엔진 (외부 파일 없이 WebAudio 합성) ---------- */
+let master,sfxBus,musicBus,seaGain,windGain,windFilter,noiseBuf,nextNote=0,noteIdx=0;
+function audio(){
+  if(AC&&master)return AC;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=muted?0:1;master.connect(AC.destination);
+    sfxBus=AC.createGain();sfxBus.gain.value=1;sfxBus.connect(master);
+    musicBus=AC.createGain();musicBus.gain.value=career.music?0.55:0;musicBus.connect(master);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+    const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const loop=(type,freq,q)=>{const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;
+      const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+      const g=AC.createGain();g.gain.value=0;s.connect(f).connect(g).connect(sfxBus);s.start();return [g,f];};
+    seaGain=loop('lowpass',420,0.5)[0];
+    [windGain,windFilter]=loop('bandpass',700,1.4);
+    nextNote=AC.currentTime+0.1;
+    setInterval(scheduleAudio,90);
+  }catch(e){}
+  return AC;
+}
+function tone(f,d,o){
+  if(muted||!audio())return; o=o||{};
+  const t=AC.currentTime+(o.at||0),osc=AC.createOscillator(),g=AC.createGain();
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);
+  if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.12,t+.012);
+  g.gain.exponentialRampToValueAtTime(.001,t+d);
+  osc.connect(g).connect(o.bus||sfxBus);osc.start(t);osc.stop(t+d+.02);
+}
+function noise(d,freq,vol,o){
+  if(muted||!audio())return; o=o||{};
+  const t=AC.currentTime+(o.at||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=noiseBuf;f.type=o.type||'bandpass';f.frequency.setValueAtTime(freq,t);f.Q.value=o.q||1;
+  if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  s.connect(f).connect(g).connect(o.bus||sfxBus);s.start(t,Math.random());s.stop(t+d+.02);
+}
+const SFX={
+  coin(n){tone(988,.08,{type:'square',vol:.05});tone(1319+(n%5)*60,.18,{type:'square',vol:.05,at:.06});},
+  winch(){for(let i=0;i<7;i++)noise(.035,2400,.16,{at:i*.055,q:6});},
+  flap(){for(let i=0;i<5;i++)noise(.07,500+Math.random()*300,.22,{at:i*.09,type:'lowpass'});},
+  splash(){noise(.45,1800,.28,{to:300,type:'lowpass'});},
+  hit(){tone(140,.3,{type:'sawtooth',to:50,vol:.18});noise(.25,600,.3,{type:'lowpass'});},
+  gust(){noise(1.4,300,.25,{to:1500,q:2.5});},
+  horn(){[196,247,294].forEach(f=>tone(f,.9,{type:'sawtooth',vol:.06}));},
+  boost(){tone(220,.7,{type:'sawtooth',to:1320,vol:.08});noise(.9,400,.25,{to:4000});},
+  shield(){[660,880,1320].forEach((f,i)=>tone(f,.22,{type:'triangle',vol:.1,at:i*.07}));},
+  combo(n){[0,4,7].forEach((s,i)=>tone(523*Math.pow(2,(s+Math.min(n,8))/12),.12,{type:'triangle',vol:.09,at:i*.05}));},
+  fanfare(win){(win?[523,659,784,1047,784,1047]:[523,587,659,523]).forEach((f,i)=>{
+    tone(f,i===5?.7:.18,{type:'square',vol:.07,at:i*.14});tone(f/2,.2,{type:'triangle',vol:.1,at:i*.14});});},
+  click(){tone(700,.05,{type:'triangle',vol:.08});}
+};
+/* 배경음: 6/8 박자의 뱃노래풍 반복 선율 */
+const MELODY=[69,0,72,76,74,72, 71,0,67,71,74,71, 72,0,69,72,76,79, 77,76,74,76,0,0,
+              76,0,79,81,79,76, 74,0,71,74,79,74, 72,74,76,74,72,71, 69,0,0,69,0,0];
+const BASS=[45,43,45,41,48,43,45,45];
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function scheduleAudio(){
+  if(!AC||AC.state!=='running')return;
+  const racing=(state==='play'||state==='count')&&!paused;
+  const t=AC.currentTime;
+  seaGain.gain.setTargetAtTime(racing?0.10+0.04*Math.sin(t*0.9):0.05,t,0.3);
+  const w=racing?effWind():6;
+  windGain.gain.setTargetAtTime(racing?Math.max(0,(w-6)*0.010):0,t,0.4);
+  windFilter.frequency.setTargetAtTime(350+w*55,t,0.4);
+  const step=racing?(run.boostT>0?0.125:0.16):0.23;
+  if(nextNote<t)nextNote=t+0.05;
+  while(nextNote<t+0.25){
+    if(career.music&&!muted&&!paused){
+      const at=nextNote-t,m=MELODY[noteIdx%MELODY.length];
+      if(m)tone(hz(m),step*1.7,{type:'triangle',vol:.07,at,bus:musicBus});
+      if(noteIdx%3===0){const b=BASS[(noteIdx/6|0)%BASS.length]+(noteIdx%6===3?7:0);
+        tone(hz(b),step*2.6,{type:'sine',vol:.11,at,bus:musicBus});}
+      if(racing&&noteIdx%3===2)noise(.04,6000,.05,{at,type:'highpass',bus:musicBus});
+    }
+    nextNote+=step;noteIdx++;
+  }
+}
+beep=function(f,d){tone(f,d||.09,{vol:.10});};
+function unlockAudio(){const a=audio();if(a&&a.state==='suspended')a.resume();}
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true}));
+
+/* ---------- 코스 아이템 ---------- */
+function buildItems(){
+  items=[];
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const add=(type,x,y,r)=>items.push({type,x,y,r,got:false,ph:Math.random()*7});
+  for(let i=0;i<11;i++){                      // 코인 줄
+    const y=110+i*66+rnd(-20,20),x=rnd(-200,200),dx=Math.random()<.5?-22:22;
+    for(let k=0;k<3;k++)add('coin',x+dx*k,y+k*20,13);
+  }
+  for(let i=0;i<4;i++)add('zone',(i%2?1:-1)*rnd(30,170),170+i*170+rnd(-30,30),52);
+  const free=(x,y)=>items.every(o=>o.type==='coin'||Math.hypot(o.x-x,o.y-y)>o.r+45);
+  const place=(type,n,r)=>{for(let i=0,tries=0;i<n&&tries<80;tries++){
+    const x=rnd(-230,230),y=rnd(160,760);if(!free(x,y))continue;add(type,x,y,r);i++;}};
+  place('log',stage().logs,17);place('pool',stage().pools,26);place('shield',1,16);place('bolt',2,16);
+}
+function burst(x,y,color,n,sp){
+  for(let i=0;i<n;i++){const a=Math.random()*7,v=(.3+Math.random())*(sp||70);
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.5,color,size:2+Math.random()*3});}
+}
+function float(text,color){floats.push({text,color:color||'#fff',t:1.1,dx:(Math.random()-.5)*40});}
+function damage(label){
+  if(run.shield>0){run.shield--;float('🛡 막았다!','#9be7ff');SFX.shield();return false;}
+  player.penaltyT=Math.max(player.penaltyT,1.8);penaltyCount++;run.combo=0;shake=.45;
+  showMsg(label);SFX.hit();try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}
+  return true;
+}
+function updateItems(dt){
+  const reach=16+career.up.magnet*11;
+  for(const o of items){
+    if(o.got)continue;
+    if(o.type==='log')o.x+=Math.sin(raceT*.7+o.ph)*7*dt;
+    const d=Math.hypot(o.x-player.x,o.y-player.y);
+    if(o.type==='coin'){
+      if(career.up.magnet&&d<reach+45){o.x+=(player.x-o.x)*dt*4;o.y+=(player.y-o.y)*dt*4;}
+      if(d<o.r+reach){o.got=true;run.coins++;run.boost=Math.min(100,run.boost+4);SFX.coin(run.coins);burst(o.x,o.y,'#ffd166',8);}
+    }else if(o.type==='zone'){
+      if(d<o.r){ if(!o.inside){o.inside=true;run.zones++;float('순풍 가속!','#b6ffd2');SFX.gust();}
+        run.boost=Math.min(100,run.boost+9*dt);} else if(o.inside)o.got=true;
+    }else if(d<o.r+13){
+      o.got=true;
+      if(o.type==='log'){if(damage('통나무에 부딪혔어요!'))burst(o.x,o.y,'#c58b56',14);}
+      else if(o.type==='pool'){if(damage('소용돌이에 빨려들었어요!'))burst(o.x,o.y,'#bfe6ff',18);}
+      else if(o.type==='shield'){run.shield++;float('🛡 방패 획득','#9be7ff');SFX.shield();}
+      else{run.boost=Math.min(100,run.boost+50);float('⚡ 부스트 +50','#ffd166');SFX.shield();}
+    }
+  }
+}
+function useBoost(){
+  if(state!=='play'||paused||run.boost<100||run.boostT>0)return;
+  run.boost=0;run.boostT=3+career.up.boost*.8;run.boosts++;shake=.25;
+  player.speedKt+=1.6;float('🚀 부스트!','#ffd166');SFX.boost();
+}
+
+/* ---------- 게임 규칙에 연결 ---------- */
+zoneK=()=>1+career.up.crew*.10;
+const baseTarget=targetSpeed;
+targetSpeed=function(b){
+  let v=baseTarget(b);
+  if(b.isPlayer){
+    v*=1+career.up.hull*.025;
+    if(run.boostT>0)v*=1.38;
+    if(items.some(o=>o.type==='zone'&&o.inside&&!o.got&&Math.hypot(o.x-b.x,o.y-b.y)<o.r))v*=1.2;
+  }else v*=stage().ai;
+  return v;
+};
+effWind=function(){return Math.min(19,windKt+stage().wind+(gustT>0?gustAmt:0));};
+const baseSeq=startSeq;
+startSeq=function(){const had=!!seq;baseSeq();if(!had&&seq){SFX.winch();SFX.splash();}};
+const baseFinishStep=finishStep;
+finishStep=function(pos,wrong){
+  const s=seq;if(!s)return;const n=s.results.length;
+  baseFinishStep(pos,wrong);
+  if(s.results.length===n)return;
+  const q=s.results[s.results.length-1].q;
+  if(q>=.85){
+    run.combo++;run.maxCombo=Math.max(run.maxCombo,run.combo);
+    run.boost=Math.min(100,run.boost+(q===1?24:15));
+    if(run.combo>=2){float(run.combo+' 콤보!','#ffd166');SFX.combo(run.combo);}
+  }else{run.combo=0;run.boost=Math.min(100,run.boost+5);}
+  burst(player.x,player.y,q===1?'#7CFC9A':'#ffffff',q===1?20:8);
+  if(s.results.length===1)SFX.flap();
+  if(s.results.length===3){SFX.splash();
+    if(s.results.every(r=>r.q===1)){run.rolls++;burst(player.x,player.y,'#ffd166',40,140);}}
+};
+
+const baseStart=startRace;
+startRace=function(){
+  unlockAudio();
+  G$('hubScr').classList.add('hidden');G$('pauseScr').classList.add('hidden');paused=false;
+  baseStart();
+  run={coins:0,combo:0,maxCombo:0,boost:0,boostT:0,boosts:0,shield:career.up.shield,zones:0,rolls:0,missions:nextMissions};
+  parts=[];floats=[];shake=0;settled=false;buildItems();
+};
+const baseFinish=finishRace;
+finishRace=function(){
+  if(settled)return;settled=true;
+  baseFinish();
+  const r=rank(),sum={rank:r};
+  const stars=player.finished?(r===1?(penaltyCount===0?3:2):r===2?1:0):0;
+  sum.stars=stars;
+  const place=[60,35,20,10][r-1]||10;
+  const done=run.missions.map(m=>{const ok=m.prog?m.prog()[0]>=m.prog()[1]:m.ok(sum);return {m,ok};});
+  const bonus=done.reduce((s,x)=>s+(x.ok?x.m.r:0),0);
+  const earned=run.coins*2+place+bonus+run.maxCombo*3;
+  career.coins+=earned;career.races++;if(r===1)career.wins++;
+  career.stars[career.stage]=Math.max(career.stars[career.stage],stars);
+  let unlockMsg='';
+  if(r<=2&&career.stage===career.unlocked&&career.unlocked<STAGES.length-1){
+    career.unlocked++;unlockMsg='<div class="unlock">🔓 새 바다: '+STAGES[career.unlocked].name+'</div>';}
+  const newAch=ACH.filter(a=>!career.ach[a[0]]&&a[2](sum));
+  newAch.forEach(a=>career.ach[a[0]]=true);
+  save();nextMissions=pickMissions();
+  G$('resultExtra').innerHTML=
+    '<div class="stars">'+[1,2,3].map(i=>'<span class="'+(i<=stars?'on':'')+'" style="animation-delay:'+(i*.25)+'s">★</span>').join('')+'</div>'+
+    '<div class="card">'+done.map(x=>'<div class="row">'+(x.ok?'✅':'⬜')+' '+x.m.text+'<b>+'+x.m.r+'</b></div>').join('')+
+    '<div class="row total">획득 코인<b>🪙 '+earned+'</b></div></div>'+unlockMsg+
+    (newAch.length?'<div class="unlock">🏅 업적: '+newAch.map(a=>a[1]).join(', ')+'</div>':'');
+  G$('resultScr').scrollTop=0;
+  SFX.fanfare(r===1);
+  if(r===1)confetti();
+  syncButtons();
+};
+function confetti(){
+  const box=G$('confetti'),col=['#ffd166','#ff6b6b','#4ecdc4','#fff','#9d4edd'];
+  box.innerHTML='';
+  for(let i=0;i<70;i++){const s=document.createElement('i');
+    s.style.cssText='left:'+Math.random()*100+'%;background:'+col[i%5]+';animation-delay:'+Math.random()*.8+'s;animation-duration:'+(2+Math.random()*1.5)+'s';
+    box.appendChild(s);}
+  setTimeout(()=>box.innerHTML='',4500);
+}
+
+/* ---------- 매 프레임 ---------- */
+let prevNow=performance.now(),prevGust=0,prevPen=0,prevCount=9,prevState=state;
+const baseUpdate=update;
+update=function(now){
+  const dt=Math.min(.05,Math.max(0,(now-prevNow)/1000));prevNow=now;
+  if(paused){last=now;draw();requestAnimationFrame(update);return;}
+  if(state==='play'){
+    if(gustT<=0&&Math.random()<dt*stage().gust){gustT=2.5;gustAmt=2+Math.random()*2;showMsg('돌풍!');}
+    updateItems(dt);
+    if(run.boostT>0){run.boostT-=dt;burst(player.x+(Math.random()-.5)*14,player.y-26,'#bfe9ff',2,30);}
+  }
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
+  parts=parts.filter(p=>p.life>0).slice(-260);
+  floats.forEach(f=>f.t-=dt);floats=floats.filter(f=>f.t>0);
+  shake=Math.max(0,shake-dt);
+  baseUpdate(now);
+  if(state==='count'){const c=Math.ceil(countT-.2);if(c!==prevCount&&c>0){prevCount=c;tone(440,.18,{type:'square',vol:.08});}}
+  if(prevState==='count'&&state==='play'){SFX.horn();prevCount=9;}
+  if(gustT>0&&prevGust<=0&&state==='play')SFX.gust();
+  if(penaltyCount>prevPen){run.combo=0;shake=.45;SFX.hit();}
+  prevGust=gustT;prevPen=penaltyCount;
+  if(prevState!==state){prevState=state;}
+  syncButtons();
+};
+function syncButtons(){
+  const racing=state==='play';
+  const b=G$('boostBtn');
+  b.classList.toggle('hidden',!racing||!!seq);
+  const full=run.boost>=100;
+  b.classList.toggle('full',full);
+  b.style.setProperty('--p',(run.boostT>0?100:run.boost)+'%');
+  G$('boostTxt').textContent=run.boostT>0?'발동!':full?'부스트!':Math.floor(run.boost)+'%';
+  G$('pauseBtn').classList.toggle('hidden',!racing);
+  G$('musicBtn').classList.toggle('hidden',!racing||!!seq);
+  G$('soundBtn').classList.toggle('hidden',!racing||!!seq);
+}
+
+/* ---------- 그리기 ---------- */
+drawWorld=function(){                       // 배 아래 층: 아이템
+  const now=performance.now();
+  for(const o of items){
+    if(o.got)continue;
+    const x=sx(o.x),y=sy(o.y);
+    if(x<-70||x>W+70||y<-70||y>H+70)continue;
+    ctx.save();ctx.translate(x,y);ctx.textAlign='center';ctx.textBaseline='middle';
+    if(o.type==='coin'){
+      const w=Math.abs(Math.cos(now/260+o.ph))*9+2;
+      ctx.fillStyle='#ffc533';ctx.strokeStyle='#fff3c4';ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(0,Math.sin(now/300+o.ph)*2,w,10,0,0,7);ctx.fill();ctx.stroke();
+    }else if(o.type==='zone'){
+      ctx.fillStyle='rgba(124,252,154,.13)';ctx.strokeStyle='rgba(182,255,210,.7)';ctx.lineWidth=2;
+      ctx.setLineDash([8,8]);ctx.lineDashOffset=-now/40;
+      ctx.beginPath();ctx.arc(0,0,o.r,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#d5ffe4';ctx.font='bold 13px sans-serif';ctx.fillText('≫ 순풍',0,0);
+    }else if(o.type==='log'){
+      ctx.rotate(Math.sin(now/900+o.ph)*.5+o.ph);
+      ctx.fillStyle='#8a4b1f';roundRect(-21,-7,42,14,7);ctx.fill();
+      ctx.fillStyle='#d59b63';ctx.beginPath();ctx.ellipse(19,0,4,6,0,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,28,13,0,0,7);ctx.stroke();
+    }else if(o.type==='pool'){
+      ctx.rotate(-now/350);ctx.strokeStyle='rgba(225,245,255,.85)';ctx.lineWidth=2.5;
+      for(let k=0;k<3;k++){ctx.rotate(2.1);ctx.beginPath();
+        for(let i=0;i<=14;i++){const a=i*.3,r=4+i*1.7;ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.stroke();}
+    }else{
+      ctx.fillStyle='rgba(3,32,54,.8)';ctx.strokeStyle=o.type==='shield'?'#9be7ff':'#ffd166';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.arc(0,0,16+Math.sin(now/200)*2,0,7);ctx.fill();ctx.stroke();
+      ctx.font='18px sans-serif';ctx.fillStyle='#fff';ctx.fillText(o.type==='shield'?'🛡':'⚡',0,1);
+    }
+    ctx.restore();
+  }
+};
+drawFx=function(){                          // 배 위 층: 입자·방패·비
+  for(const p of parts){ctx.globalAlpha=Math.min(1,p.life*2);ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(sx(p.x),sy(p.y),p.size,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  if(state==='play'&&run.shield>0){ctx.strokeStyle='rgba(155,231,255,.85)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(W/2,H*.52,38+Math.sin(performance.now()/180)*2,0,7);ctx.stroke();}
+  if(career.stage===2&&state!=='start'){
+    const t=performance.now();ctx.strokeStyle='rgba(215,235,255,.35)';ctx.lineWidth=1.3;ctx.beginPath();
+    for(let i=0;i<70;i++){const x=(i*97+t*.12)%W,y=(i*173+t*.9)%H;ctx.moveTo(x,y);ctx.lineTo(x+4,y+16);}ctx.stroke();
+  }
+};
+drawOver=function(){                        // 화면 고정 표시: 미니맵·코인·콤보
+  if(state!=='play')return;
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  floats.forEach((f,i)=>{ctx.globalAlpha=Math.min(1,f.t*1.8);ctx.font='bold 22px sans-serif';
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(3,32,54,.85)';
+    const y=H*.52-60-(1.1-f.t)*40-(i%3)*24;ctx.strokeText(f.text,W/2+f.dx,y);ctx.fillStyle=f.color;ctx.fillText(f.text,W/2+f.dx,y);});
+  ctx.globalAlpha=1;
+  if(seq)return;
+  const mx=8,my=124,mw=62,mh=150;
+  ctx.fillStyle='rgba(3,32,54,.72)';roundRect(mx,my,mw,mh,10);ctx.fill();
+  const px=x=>mx+mw/2+Math.max(-1,Math.min(1,x/BOUND))*(mw/2-7);
+  const py=y=>my+mh-10-Math.max(-.05,Math.min(1.1,y/MARK.y))*(mh-30);
+  ctx.fillStyle='#ff8c00';ctx.beginPath();ctx.arc(px(0),py(MARK.y),5,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(mx+6,py(0),mw-12,2);
+  ais.concat([player]).forEach(b=>{ctx.fillStyle=b.isPlayer?'#fff':b.sail;
+    ctx.beginPath();ctx.arc(px(b.x),py(b.y),b.isPlayer?5:3.5,0,7);ctx.fill();});
+  ctx.textAlign='left';ctx.fillStyle='rgba(3,32,54,.72)';roundRect(8,my+mh+6,104,28,9);ctx.fill();
+  ctx.fillStyle='#ffd166';ctx.font='bold 15px sans-serif';
+  ctx.fillText('🪙 '+run.coins+(run.combo>1?'  x'+run.combo:''),16,my+mh+25);
+  const m=run.missions;ctx.font='bold 12px sans-serif';
+  m.forEach((q,i)=>{const p=q.prog&&q.prog(),done=p&&p[0]>=p[1];
+    ctx.fillStyle=done?'#7CFC9A':'rgba(255,255,255,.82)';
+    ctx.fillText((done?'✓ ':'· ')+q.text+(p?' '+Math.min(p[0],p[1])+'/'+p[1]:''),10,my+mh+52+i*17);});
+};
+shakeOffset=()=>shake>0?[(Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16]:[0,0];
+seaColors=()=>stage();
+
+/* ---------- 출항 준비(바다 선택·조선소) ---------- */
+function renderHub(){
+  G$('hubCoins').textContent='🪙 '+career.coins;
+  G$('stageList').innerHTML=STAGES.map((s,i)=>{const lock=i>career.unlocked;
+    return '<button class="stageCard'+(i===career.stage?' on':'')+'" data-s="'+i+'"'+(lock?' disabled':'')+'>'+
+      '<span class="ic">'+(lock?'🔒':s.icon)+'</span><span><b>'+s.name+'</b><small>'+(lock?'앞 바다에서 2위 안에 들면 열려요':s.desc)+'</small></span>'+
+      '<em>'+'★'.repeat(career.stars[i])+'☆'.repeat(3-career.stars[i])+'</em></button>';}).join('');
+  G$('missionList').innerHTML=nextMissions.map(m=>'<div class="row">🎯 '+m.text+'<b>+'+m.r+'</b></div>').join('');
+  G$('shopList').innerHTML=UPGRADES.map(u=>{const lv=career.up[u.id],max=lv>=u.cost.length,c=u.cost[lv];
+    return '<div class="shopRow"><span class="ic">'+u.icon+'</span><span><b>'+u.name+'</b><small>'+u.desc+' · Lv '+lv+'/'+u.cost.length+'</small></span>'+
+      '<button data-u="'+u.id+'"'+(max||career.coins<c?' disabled':'')+'>'+(max?'완료':'🪙 '+c)+'</button></div>';}).join('');
+  G$('achList').innerHTML=ACH.map(a=>'<span class="'+(career.ach[a[0]]?'on':'')+'">'+(career.ach[a[0]]?'🏅':'◻')+' '+a[1]+'</span>').join('');
+}
+function openHub(){
+  stopPractice();state='start';reset();items=[];parts=[];floats=[];
+  G$('startScr').classList.add('hidden');G$('resultScr').classList.add('hidden');G$('pauseScr').classList.add('hidden');
+  paused=false;updateBtn();syncButtons();renderHub();
+  G$('hubScr').classList.remove('hidden');G$('hubScr').scrollTop=0;
+}
+function goHome(){
+  state='start';reset();items=[];paused=false;
+  ['hubScr','pauseScr','resultScr'].forEach(i=>G$(i).classList.add('hidden'));
+  G$('startScr').classList.remove('hidden');showPage(0);updateBtn();syncButtons();
+}
+G$('stageList').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;
+  career.stage=+b.dataset.s;save();SFX.click();renderHub();});
+G$('shopList').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b||b.disabled)return;
+  const u=UPGRADES.find(x=>x.id===b.dataset.u),c=u.cost[career.up[u.id]];
+  if(career.coins<c)return;career.coins-=c;career.up[u.id]++;save();SFX.shield();renderHub();});
+G$('hubGo').addEventListener('click',()=>startRace());
+G$('hubBack').addEventListener('click',goHome);
+G$('hubBtn').addEventListener('click',openHub);
+G$('boostBtn').addEventListener('pointerdown',e=>{e.preventDefault();useBoost();});
+function setPause(v){
+  if(state!=='play'&&v)return;
+  paused=v;G$('pauseScr').classList.toggle('hidden',!v);
+  if(AC){v?AC.suspend():AC.resume();}
+}
+G$('pauseBtn').addEventListener('click',()=>setPause(true));
+G$('resumeBtn').addEventListener('click',()=>setPause(false));
+G$('retryBtn').addEventListener('click',()=>{setPause(false);startRace();});
+G$('quitBtn').addEventListener('click',()=>{setPause(false);openHub();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){setPause(true);if(AC)AC.suspend();}else if(AC&&!paused)AC.resume();});
+function syncMusic(){G$('musicBtn').textContent=career.music?'🎵':'🔕';
+  if(musicBus)musicBus.gain.value=career.music?0.55:0;}
+G$('musicBtn').addEventListener('click',()=>{career.music=!career.music;save();syncMusic();});
+G$('soundBtn').addEventListener('click',()=>{if(audio())master.gain.value=muted?0:1;});
+addEventListener('keydown',e=>{
+  if(e.code==='KeyB')useBoost();
+  if(e.code==='Escape')setPause(!paused);
+});
+syncMusic();syncButtons();
+
+/* ---------- 중급·고급 따라해보기 전용 화면 ---------- */
+(function(){
+  const el=document.createElement('div');el.id='dojo';el.className='hidden';
+  el.innerHTML='<div class="dHead"><button id="dClose" type="button" aria-label="닫기">✕</button><b id="dTitle"></b><span></span></div>'+
+    '<div id="dMode"><button type="button" data-m="slow">천천히 배우기</button><button type="button" data-m="live">실전 타이밍</button></div>'+
+    '<div id="dSteps"><span>① 핸들</span><span>② 놓기</span><span>③ 당기기</span></div>'+
+    '<div id="dSay" aria-live="polite"></div><div id="dStage"><canvas id="dCv"></canvas></div>'+
+    '<div id="dBar"><i class="a"></i><i class="b"></i><i class="c"></i><em></em></div>'+
+    '<div id="dCrew"><button type="button" data-r="port">포트맨</button><button type="button" data-r="skipper">스키퍼</button><button type="button" data-r="starboard">스타보드맨</button><button type="button" data-r="one"></button></div>'+
+    '<div id="dEnd"><button type="button" id="dAgain"></button><button type="button" id="dGo">레이스 출발 ⛵</button></div>';
+  G$('wrap').appendChild(el);
+  const cv2=G$('dCv'),c=cv2.getContext('2d'),say=G$('dSay'),bar=G$('dBar'),crewEl=G$('dCrew'),endEl=G$('dEnd');
+  const ROLES=['skipper','starboard','port'];
+  const NAME={skipper:'스키퍼',starboard:'스타보드맨',port:'포트맨'};
+  const SAY=['<b>스키퍼</b>를 누르세요<small>핸들을 돌려 뱃머리를 바람 쪽으로</small>',
+    '<b>스타보드맨</b>을 누르세요<small>오른쪽 시트를 놓으면 지브가 풀려요</small>',
+    '<b>포트맨</b>을 누르세요<small>왼쪽 시트를 당겨 지브를 반대편으로</small>'];
+  const SAY_EASY=['<b>스키퍼</b>가 핸들을 돌려요<small>아래 버튼을 누르세요</small>',
+    '<b>스타보드맨</b>이 시트를 놓아요<small>지브가 풀립니다</small>',
+    '<b>포트맨</b>이 시트를 당겨요<small>지브가 반대편으로 넘어갑니다</small>'];
+  let mode='slow',step=0,running=false,t0=0,center=.65,results=[],raf=0,wait=0,jib=1,boom=1,wheel=0,prev=0;
+  const DUR=1500;
+  function setBar(){const z=(n,h)=>{const e=bar.querySelector(n);h*=zoneK();e.style.left=(center-h)*100+'%';e.style.width=h*200+'%';};
+    z('.a',.2);z('.b',.11);z('.c',.045);}
+  function ui(){
+    const done=step>=3&&!wait,ready=mode==='live'&&!running&&!done&&!wait;
+    [...G$('dSteps').children].forEach((s,i)=>{s.className=i<step?'done':i===step?'on':'';});
+    [...G$('dMode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+    bar.style.visibility=mode==='live'&&!done?'visible':'hidden';
+    crewEl.classList.toggle('hidden',done||ready);
+    endEl.classList.toggle('hidden',!(done||ready));
+    G$('dGo').classList.toggle('hidden',!done);
+    G$('dAgain').textContent=done?(mode==='slow'?'실전 타이밍 해보기':'한 번 더'):'▶ 시작';
+    const easy=level==='beginner';
+    [...crewEl.children].forEach(b=>{const one=b.dataset.r==='one';
+      b.classList.toggle('hidden',one!==easy);
+      b.classList.toggle('hint',mode==='slow'&&(one||b.dataset.r===ROLES[step]));
+      if(one)b.textContent=['핸들 돌려!','시트 놓아!','시트 당겨!'][Math.min(2,step)];});
+    if(easy&&mode==='slow'&&step<3&&!wait)say.innerHTML=SAY_EASY[step];
+  }
+  function begin(){
+    step=0;results=[];running=false;clearTimeout(wait);wait=0;jib=boom=1;wheel=0;
+    if(mode==='slow')say.innerHTML=SAY[0];
+    else{say.innerHTML='바늘이 <b>밝은 초록</b>에 올 때 누르세요<small>시작을 누르면 3단계가 이어집니다</small>';
+      center=.65;setBar();bar.querySelector('em').style.left='0%';}
+    ui();
+  }
+  function next(){
+    wait=0;say.innerHTML=SAY[step];
+    if(mode==='live'){running=true;t0=performance.now();center=.55+Math.random()*.2;setBar();}
+    ui();
+  }
+  function advance(msg){
+    if(step===0)SFX.winch();else if(step===1)SFX.flap();else SFX.splash();
+    step++;
+    if(step>=3){
+      running=false;
+      say.innerHTML=(msg||'좋아요!')+'<small>지브가 반대편으로 넘어갑니다</small>';
+      wait=setTimeout(()=>{wait=0;finish();},1500);ui();return;
+    }
+    if(mode==='slow')next();
+    else{running=false;say.innerHTML=msg+'<small>다음: '+NAME[ROLES[step]]+'</small>';wait=setTimeout(next,700);ui();}
+  }
+  function finish(){
+      say.innerHTML=mode==='slow'?'태킹 성공! 🎉<small>핸들 → 놓기 → 당기기, 순서를 익혔어요</small>'
+        :(results.every(r=>r.q===1)?'롤 태킹! 전부 퍼펙트 🎉':'연습 완료!')+'<small>'+results.map((r,i)=>'①②③'[i]+' '+r.t).join(' · ')+'</small>';
+      SFX.fanfare(true);ui();
+  }
+  function press(role){
+    if(step>=3||wait)return;
+    if(role==='one')role=ROLES[step];
+    const ok=role===ROLES[step];
+    if(mode==='slow'){
+      if(!ok){say.innerHTML='<b>'+NAME[ROLES[step]]+'</b> 차례예요<small>빛나는 버튼을 눌러주세요</small>';tone(220,.15,{type:'square',vol:.08});return;}
+      advance('');return;
+    }
+    if(!running)return;
+    const d=Math.abs((performance.now()-t0)/DUR-center),k=zoneK();
+    const j=!ok?{t:'다른 크루',q:.4,f:240}:d<.045*k?{t:'퍼펙트!',q:1,f:1040}:d<.11*k?{t:'굿',q:.85,f:880}:d<.2*k?{t:'오케이',q:.65,f:660}:{t:'아쉬움',q:.4,f:330};
+    results.push(j);beep(j.f,.12);advance(j.t);
+  }
+  function open(){
+    stopPractice();G$('dTitle').textContent=LEVEL_NAME[level]+' 따라해보기';
+    el.classList.remove('hidden');mode='slow';begin();prev=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  }
+  function close(page){el.classList.add('hidden');running=false;clearTimeout(wait);wait=0;cancelAnimationFrame(raf);baseShow(page);}
+  function frame(now){
+    const dt=Math.min(.05,(now-prev)/1000);prev=now;
+    if(running){const p=(now-t0)/DUR;bar.querySelector('em').style.left=Math.min(1,p)*100+'%';
+      if(p>=1){const j={t:'놓쳤어요',q:.4,f:240};results.push(j);beep(j.f,.12);advance(j.t);}}
+    const k=Math.min(1,dt*(step>=3?3.2:5));
+    jib+=([1,.55,0,-1][step]-jib)*k;boom+=([1,.35,-.45,-1][step]-boom)*k;wheel+=(step*1.7-wheel)*k;
+    draw(now);raf=requestAnimationFrame(frame);
+  }
+  function draw(now){
+    const w=cv2.clientWidth,h=cv2.clientHeight,d=devicePixelRatio||1;if(!w||!h)return;
+    if(cv2.width!==Math.round(w*d)||cv2.height!==Math.round(h*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d);}
+    c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+    const W2=360,H2=400,s=Math.min(w/W2,h/H2);c.translate((w-W2*s)/2,(h-H2*s)/2);c.scale(s,s);
+    c.textAlign='center';c.textBaseline='middle';
+    const line=(a,b,color,width,dash)=>{c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash||[]);
+      c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([]);};
+    const text=(t,x,y,color,size)=>{c.font='bold '+(size||15)+'px sans-serif';c.lineWidth=4;c.strokeStyle='rgba(3,32,54,.9)';
+      c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);};
+    text('바람 ▼',180,14,'#7CFC9A',16);
+    // 선체
+    c.fillStyle='#eef4f8';c.strokeStyle='#274b63';c.lineWidth=4;
+    c.beginPath();c.moveTo(180,32);c.bezierCurveTo(268,110,278,230,252,374);c.lineTo(108,374);
+    c.bezierCurveTo(82,230,92,110,180,32);c.fill();c.stroke();
+    const mast=[180,188],bow=[180,42];
+    // 지브: 뱃머리 → 마스트 앞
+    const flap=step===1||step===2?Math.sin(now/45)*(step===2?11:6):0;
+    const clew=[180+jib*104+flap,192-Math.abs(jib)*4];
+    c.fillStyle='rgba(122,196,255,.92)';c.strokeStyle='#1d5f94';c.lineWidth=3;
+    c.beginPath();c.moveTo(bow[0],bow[1]);c.quadraticCurveTo(180+jib*88+flap*1.4,108,clew[0],clew[1]);
+    c.lineTo(180,170);c.closePath();c.fill();c.stroke();
+    // 메인세일 + 붐: 마스트 뒤
+    const end=[180+boom*78,300];
+    c.fillStyle='rgba(255,224,150,.95)';c.strokeStyle='#a8761d';
+    c.beginPath();c.moveTo(mast[0],mast[1]+6);c.quadraticCurveTo(180+boom*84,230,end[0],end[1]);c.closePath();c.fill();c.stroke();
+    line(mast,end,'#274b63',6);
+    c.fillStyle='#274b63';c.beginPath();c.arc(mast[0],mast[1],8,0,7);c.fill();
+    // 크루와 시트
+    const P={port:[108,246],starboard:[252,246],skipper:[180,346]},COL={port:'#f4a261',starboard:'#2a9d8f',skipper:'#e63946'};
+    line(clew,P.starboard,step>=2?'#7d8f9c':'#d18a00',step>=2?2:4,step>=2?[6,6]:null);
+    line(clew,P.port,step>=3?'#1fa85c':'#7d8f9c',step>=3?4:2,step>=3?null:[6,6]);
+    if(Math.abs(jib)>.5)text('지브',180+jib*38,128,'#cfeaff');
+    if(Math.abs(boom)>.5)text('메인',180+boom*34,256,'#ffe3a3');
+    // 핸들
+    c.save();c.translate(180,346);c.rotate(-wheel);c.strokeStyle='#8a4b1f';c.lineWidth=5;
+    c.beginPath();c.arc(0,0,30,0,7);c.stroke();
+    for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(i*1.047)*36,Math.sin(i*1.047)*36);c.stroke();}
+    c.restore();
+    for(const r in P){const [x,y]=P[r],on=r===ROLES[step];
+      if(on){c.strokeStyle='#ff9f0a';c.lineWidth=5;c.beginPath();c.arc(x,y,27+Math.sin(now/130)*4,0,7);c.stroke();}
+      c.fillStyle=COL[r];c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,18,0,7);c.fill();c.stroke();
+      c.fillStyle='#ffe0bd';c.beginPath();c.arc(x,y-4,7,0,7);c.fill();
+      text(NAME[r],x,r==='skipper'?y+40:y+36,on?'#ffd166':'#fff',on?16:14);}
+  }
+  crewEl.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-r]');if(b){e.preventDefault();press(b.dataset.r);}});
+  G$('dMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;SFX.click();begin();}});
+  G$('dAgain').addEventListener('click',()=>{
+    if(wait)return;
+    if(step>=3){if(mode==='slow')mode='live';begin();}
+    else{G$('dAgain').blur();next();}
+  });
+  G$('dGo').addEventListener('click',()=>{close(0);openHub();});
+  G$('dClose').addEventListener('click',()=>close(0));
+  const baseShow=showPage;
+  showPage=function(n){if(n===2){open();return;}baseShow(n);};
+})();
+
+/* ---------- 마지막 액션 뒤 잠깐 머무르기 ---------- */
+let hold=null;
+(function(){
+  const HOLD_ZOOM=1.8,HOLD_BEGINNER=0.9,SWING=0.5;
+  const fs=finishStep;
+  finishStep=function(pos,wrong){
+    const s=seq;fs(pos,wrong);
+    if(!s||seq||s.results.length<3||state!=='play')return;
+    const avg=s.results.reduce((a,r)=>a+r.q,0)/3;
+    hold={s,age:0,len:level==='beginner'?HOLD_BEGINNER:HOLD_ZOOM,from:Math.min(1,Math.max(0,pos)),
+      label:s.type+(avg>=.99?' 퍼펙트! 🎉':avg>=.8?' 성공!':avg>=.55?' 완료':' 완료 — 속도가 줄었어요')};
+    s.step=2;s.t=hold.from*s.dur;updateBtn();
+  };
+  const ub=updateBtn;
+  updateBtn=function(){
+    ub();
+    if(!hold||state!=='play')return;
+    wheelRow.classList.add('hidden');sailRow.classList.add('hidden');
+    if(level==='beginner'){btn.disabled=true;btn.textContent=hold.label;}
+    else{btn.classList.add('hidden');crewRow.classList.remove('hidden');}
+  };
+  const ss=startSeq;startSeq=function(){if(!hold)ss();};
+  const up=update;
+  update=function(now){
+    if(hold&&!paused){
+      hold.age+=Math.min(.05,Math.max(0,(now-last)/1000));
+      hold.s.t=Math.min(1,hold.from+(1-hold.from)*hold.age/SWING)*hold.s.dur;
+      if(hold.age>=hold.len||state!=='play'){hold=null;updateBtn();}
+    }
+    up(now);
+  };
+  const dr=draw;
+  draw=function(){
+    dr();
+    if(!hold||seq||state!=='play')return;
+    if(level!=='beginner'){
+      seq=hold.s;drawZoomTack();seq=null;
+      const y=H-262;
+      ctx.fillStyle='rgba(31,168,92,.96)';roundRect(34,y,W-68,44,14);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(hold.label,W/2,y+29);
+    }
+  };
+  const sr=startRace;startRace=function(){hold=null;sr();};
+  const sb=syncButtons;
+  syncButtons=function(){sb();if(hold&&level!=='beginner')
+    ['boostBtn','soundBtn','musicBtn'].forEach(i=>G$(i).classList.add('hidden'));};
+})();
+</script>
+    <script src="https://waffleweb.co/sdk.js" async></script>
+</body>
+</html>

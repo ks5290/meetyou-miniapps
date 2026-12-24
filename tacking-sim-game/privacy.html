@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>태킹 시뮬레이션 레이싱(Tacking Racing) 개인정보처리방침 · Privacy Policy</title>
+<meta name="description" content="태킹 시뮬레이션 레이싱(Tacking Racing, com.meetyou.tacking)의 개인정보처리방침 — 완전 오프라인 게임. 개인정보를 수집·전송·공유하지 않으며, 게임 기록은 기기 안에만 저장됩니다.">
+<style>
+  :root{
+    --bg:#eef5fb; --card:#ffffff; --ink:#0d2338; --muted:#56708a; --line:#d5e3f0;
+    --brand:#0a4d7c; --brand2:#0f6ba8; --gold:#b27a00; --goldbg:#fff6dc; --goldline:#f0d38a;
+    --sea:#0f8a6a; --seabg:#e6f8f1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#061a2b; --card:#0d2940; --ink:#e7f1fa; --muted:#9db8cf; --line:#1e4463;
+           --brand:#7fc4f0; --brand2:#a8d8f8; --gold:#ffd166; --goldbg:#2b2410; --goldline:#5c4a1e;
+           --sea:#5ad3a8; --seabg:#0d2e26; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:17px; line-height:1.75; word-break:keep-all;
+  }
+  .wrap{max-width:840px; margin:0 auto; padding:28px 20px 72px}
+  header.top{
+    background:linear-gradient(150deg,#0a4d7c 0%,#0d6aa3 55%,#0a3d66 100%);
+    color:#fff; border-radius:22px; padding:28px 26px; box-shadow:0 12px 32px rgba(4,40,63,.28);
+    position:relative; overflow:hidden;
+  }
+  header.top::after{
+    content:""; position:absolute; right:-60px; top:-70px; width:240px; height:240px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,209,102,.55) 0%, rgba(255,209,102,0) 68%);
+  }
+  header.top .kicker{font-size:14px; letter-spacing:.04em; color:#ffe2a3; margin:0 0 6px; font-weight:700}
+  header.top h1{margin:0; font-size:26px; line-height:1.35; letter-spacing:-.01em}
+  header.top .sub{margin:10px 0 0; font-size:15px; color:#d9ecfb}
+  header.top .meta{margin:16px 0 0; display:flex; flex-wrap:wrap; gap:8px; position:relative; z-index:1}
+  header.top .meta span{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3);
+    border-radius:999px; padding:4px 12px; font-size:13.5px}
+  .lang{display:flex; gap:8px; margin:16px 0 0}
+  .lang a{background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 16px;
+    color:var(--brand2); text-decoration:none; font-size:14.5px; font-weight:600}
+  .summary{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:18px 0 6px}
+  .summary div{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 8px; text-align:center}
+  .summary b{display:block; font-size:17px; color:var(--brand)}
+  .summary small{color:var(--muted); font-size:13px}
+  section{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 22px 8px; margin:16px 0}
+  h2{font-size:19px; margin:0 0 12px; letter-spacing:-.01em}
+  h2 .n{display:inline-block; min-width:26px; height:26px; line-height:26px; text-align:center;
+    background:var(--brand); color:#fff; border-radius:8px; font-size:14px; margin-right:9px; vertical-align:1px}
+  p{margin:0 0 14px}
+  ul{margin:0 0 14px; padding-left:20px}
+  li{margin:5px 0}
+  .muted{color:var(--muted)}
+  .ok{background:var(--seabg); border:1px solid rgba(15,138,106,.28); border-radius:12px; padding:12px 14px; margin:0 0 16px}
+  .ok b{color:var(--sea)}
+  .note{background:var(--goldbg); border:1px solid var(--goldline); border-radius:12px; padding:12px 14px; margin:0 0 16px; font-size:15.5px}
+  .note b{color:var(--gold)}
+  table{width:100%; border-collapse:collapse; margin:0 0 16px; font-size:15.5px}
+  th,td{border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top}
+  th{background:rgba(15,107,168,.08); font-weight:600; white-space:nowrap}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14.5px;
+    background:rgba(15,107,168,.09); padding:1px 6px; border-radius:6px}
+  a{color:var(--brand2); text-underline-offset:3px}
+  footer{margin-top:26px; text-align:center; color:var(--muted); font-size:14px; line-height:1.9}
+  .en{border-top:2px dashed var(--line); margin-top:30px; padding-top:22px}
+  @media (max-width:560px){
+    .summary{grid-template-columns:repeat(2,1fr)}
+    header.top h1{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="kicker">개인정보처리방침 · PRIVACY POLICY</p>
+    <h1>태킹 시뮬레이션 레이싱 <small style="font-weight:500;opacity:.9">(Tacking Racing)</small></h1>
+    <p class="sub">완전 오프라인 항해 레이싱 게임 — 개인정보를 수집하지 않습니다.</p>
+    <div class="meta">
+      <span>패키지 com.meetyou.tacking</span>
+      <span>버전 1.0.0</span>
+      <span>시행일 2026-12-24</span>
+      <span>개발자 김성운</span>
+    </div>
+  </header>
+
+  <div class="summary" aria-label="한눈에 보기">
+    <div><b>0개</b><small>앱 권한</small></div>
+    <div><b>0건</b><small>네트워크 요청</small></div>
+    <div><b>0건</b><small>수집·공유 데이터</small></div>
+    <div><b>0개</b><small>광고·분석 SDK</small></div>
+  </div>
+
+  <div class="lang">
+    <a href="#ko">한국어</a>
+    <a href="#en">English</a>
+  </div>
+
+  <!-- ══════════════════ 한국어 ══════════════════ -->
+  <div id="ko"></div>
+
+  <section>
+    <h2><span class="n">1</span>요약</h2>
+    <div class="ok"><b>태킹 시뮬레이션 레이싱은 개인정보를 수집·전송·공유하지 않습니다.</b>
+      이 앱은 인터넷 권한(INTERNET)조차 선언하지 않는 완전 오프라인 게임입니다.
+      게임 기록·코인·업그레이드·업적은 이용자의 기기 안에만 저장되며 개발자는 그 내용을 볼 수 없습니다.</div>
+    <p>이 방침은 구글 플레이에 배포되는 안드로이드 앱 <strong>태킹 시뮬레이션 레이싱</strong>(패키지 <code>com.meetyou.tacking</code>, 이하 "앱")에 적용됩니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>수집하는 정보</h2>
+    <p><strong>없습니다.</strong> 앱은 이름·이메일·전화번호·위치·연락처·사진·기기 식별자·광고 ID 등 어떤 개인정보나 기기 정보도 수집하지 않으며, 개발자나 제3자에게 전송하지 않습니다.</p>
+    <ul>
+      <li>회원가입·로그인 기능이 없습니다.</li>
+      <li>앱은 안드로이드 권한을 <strong>하나도 요청하지 않습니다</strong>(인터넷·위치·저장소·카메라·알림 모두 없음).</li>
+      <li>네트워크 연결을 사용하지 않습니다 — 게임 화면은 앱 안에 포함된 파일(<code>assets/index.html</code>) 하나로 동작합니다.</li>
+      <li>광고, 분석(애널리틱스), 크래시 수집, 소셜 로그인 등 외부 SDK가 0개입니다.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>기기에 저장되는 값</h2>
+    <p>게임을 이어서 즐길 수 있도록 아래 값이 <strong>이용자 기기 안</strong>의 앱 전용 저장소(WebView <code>localStorage</code>)에만 저장됩니다. 서버로 보내지 않습니다.</p>
+    <table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td>항해 기록</td><td>완주한 레이스 수, 우승·순위, 별점, 최고 기록</td></tr>
+      <tr><td>보유 코인</td><td>레이스에서 모은 코인과 조선소 업그레이드(선체·크루 훈련·코인 자석·부스트 돛·출발 방패) 단계</td></tr>
+      <tr><td>진행 상태</td><td>열린 바다(스테이지), 업적 7개 달성 여부, 미션 진행</td></tr>
+      <tr><td>설정</td><td>난이도(초급·중급·고급), 소리 켜기/끄기</td></tr>
+    </table>
+    <p>이 값들은 개인을 식별하지 않으며, 이용자가 <strong>앱을 삭제하거나 기기 설정에서 앱 데이터를 지우면</strong> 함께 사라집니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>제3자 제공 · 공유</h2>
+    <p>앱은 수집하는 정보가 없으므로 제3자에게 제공하거나 판매·공유하는 정보도 없습니다. 앱에는 광고 네트워크, 분석 도구, 결제, 소셜 로그인이 연결되어 있지 않습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>앱 내 결제 · 광고</h2>
+    <p>앱 내 구매(인앱 결제)가 없으며, 광고를 표시하지 않습니다. 게임 속 코인은 레이스에서 얻는 게임 전용 재화로 실제 돈과 교환되지 않습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>아동의 개인정보</h2>
+    <p>앱은 아동을 포함한 어떤 이용자의 개인정보도 수집하지 않습니다. 만 14세 미만 아동이 이용하더라도 수집되는 정보가 없습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>이용자의 권리</h2>
+    <ul>
+      <li>개발자가 보관하는 개인정보가 없으므로 열람·정정·삭제를 요청할 대상이 없습니다.</li>
+      <li>기기에 저장된 게임 기록은 <strong>앱 삭제</strong> 또는 기기 설정의 데이터 삭제로 언제든 지울 수 있습니다.</li>
+      <li>안드로이드 설정 → 애플리케이션 → 태킹 시뮬레이션 레이싱 → 저장공간에서 저장 데이터를 지울 수 있습니다.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>데이터 보안</h2>
+    <p>앱은 데이터를 외부로 전송하지 않으므로 전송 중 노출될 정보가 없습니다. 기기 안의 게임 기록은 안드로이드 앱 전용 저장소에 보관되며 다른 앱이 읽을 수 없습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">9</span>방침의 변경</h2>
+    <p>앱의 기능이 바뀌어 이 방침의 내용이 달라지면, 바뀐 방침을 이 페이지에 올리고 <strong>시행일과 버전</strong>을 함께 표시합니다. 개인정보 처리에 중요한 변경이 있으면 앱 업데이트 안내에 함께 적습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">10</span>문의</h2>
+    <p>이 방침이나 앱의 개인정보 처리에 대해 궁금한 점이 있으면 아래로 알려 주세요.</p>
+    <p>개발자 <strong>김성운</strong> · 이메일 <a href="mailto:ks5290@gmail.com">ks5290@gmail.com</a></p>
+    <p class="muted">앱: 태킹 시뮬레이션 레이싱(Tacking Racing) · 패키지 com.meetyou.tacking · 시행일 2026-12-24 · 버전 1.0</p>
+  </section>
+
+  <!-- ══════════════════ ENGLISH ══════════════════ -->
+  <div id="en" class="en"></div>
+
+  <section>
+    <h2><span class="n">1</span>Summary (English)</h2>
+    <div class="ok"><b>Tacking Racing does not collect, transmit, or share any personal data.</b>
+      The app is a fully offline game that does not even declare the INTERNET permission.
+      Game records, coins, upgrades, and achievements are stored only on your device, and the developer cannot see them.</div>
+    <p>This policy applies to the Android app <strong>Tacking Racing</strong> (Korean: 태킹 시뮬레이션 레이싱, package <code>com.meetyou.tacking</code>) distributed on Google Play.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Information We Collect</h2>
+    <p><strong>None.</strong> The app does not collect or transmit any personal or device information — no name, email, phone number, location, contacts, photos, device identifiers, or advertising ID.</p>
+    <ul>
+      <li>No account creation or sign-in.</li>
+      <li>The app requests <strong>no Android permissions at all</strong> (no internet, location, storage, camera, or notifications).</li>
+      <li>The app makes no network connections — the entire game is one bundled file (<code>assets/index.html</code>).</li>
+      <li>No ads, analytics, crash reporting, social login, or third-party SDKs of any kind.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Data Stored on Your Device</h2>
+    <p>To let you continue your game, the following values are stored <strong>only on your device</strong> in the app's private WebView <code>localStorage</code>. They are never sent to a server.</p>
+    <table>
+      <tr><th>Item</th><th>Details</th></tr>
+      <tr><td>Sailing record</td><td>Races completed, wins and placements, stars, best times</td></tr>
+      <tr><td>Coins &amp; upgrades</td><td>Coins earned in races and shipyard upgrade levels (hull, crew training, coin magnet, boost sail, start shield)</td></tr>
+      <tr><td>Progress</td><td>Unlocked seas (stages), 7 achievements, mission progress</td></tr>
+      <tr><td>Settings</td><td>Difficulty (Beginner / Intermediate / Advanced), sound on/off</td></tr>
+    </table>
+    <p>This data does not identify you. It is deleted when you <strong>uninstall the app</strong> or clear its data in Android Settings.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Sharing with Third Parties</h2>
+    <p>Because the app collects no information, it shares, sells, or discloses no information to third parties. No ad networks, analytics tools, payments, or social logins are integrated.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>In-App Purchases &amp; Ads</h2>
+    <p>There are no in-app purchases and no advertisements. Coins are an in-game currency earned by racing and have no real-money value.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>Children's Privacy</h2>
+    <p>The app collects no personal data from anyone, including children. No information is collected even if the app is used by a child under 14.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>Your Choices</h2>
+    <ul>
+      <li>The developer holds no personal data, so there is nothing to request access to, correct, or delete.</li>
+      <li>You can erase on-device game data at any time by <strong>uninstalling the app</strong> or clearing its data in Android Settings.</li>
+      <li>Android Settings → Apps → Tacking Racing → Storage → Clear data also removes it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>Security</h2>
+    <p>No data leaves the device, so there is no transmitted information to be exposed. On-device game records live in Android's private app storage, which other apps cannot read.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">9</span>Changes to This Policy</h2>
+    <p>If the app's features change and this policy needs updating, the revised policy will be posted on this page with its effective date and version. Material changes will also be noted in the app's update information.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">10</span>Contact</h2>
+    <p>Developer <strong>Kim Seong-un (김성운)</strong> · Email <a href="mailto:ks5290@gmail.com">ks5290@gmail.com</a></p>
+    <p class="muted">App: Tacking Racing (태킹 시뮬레이션 레이싱) · Package com.meetyou.tacking · Effective 2026-12-24 · Version 1.0</p>
+  </section>
+
+  <footer>
+    <p><strong>태킹 시뮬레이션 레이싱 · Tacking Racing</strong> — 오프라인 항해 레이싱 게임</p>
+    <p>광고 없음 · 회원가입 없음 · 데이터 수집 없음 · 개인정보 처리방침 v1.0 (2026-12-24)</p>
+  </footer>
+
+</div>
+</body>
+</html>
